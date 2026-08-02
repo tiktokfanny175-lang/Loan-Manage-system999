@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ប្រព័ន្ធគ្រប់គ្រងកម្ចី</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --navy:#152238;
+    --navy-2:#1E3050;
+    --navy-3:#2A4066;
+    --cream:#F6F3EC;
+    --paper:#FFFFFF;
+    --gold:#C0982E;
+    --gold-soft:#EADFC0;
+    --ink:#1A1E27;
+    --muted:#6B7280;
+    --line:#E4E0D6;
+    --green:#286A4D;
+    --green-bg:#E3EFE7;
+    --amber:#B9791D;
+    --amber-bg:#FBEFDA;
+    --red:#B53434;
+    --red-bg:#FBE7E5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--cream); color:var(--ink);
+    font-family:'Noto Sans Khmer','Khmer OS', sans-serif;
+    font-size:15px; line-height:1.55;
+  }
+  .num{font-family:'JetBrains Mono', monospace; font-variant-numeric:tabular-nums;}
+  .app{display:flex; min-height:100vh;}
+
+  /* Sidebar */
+  .sidebar{
+    width:220px; min-width:220px; background:var(--navy);
+    color:#EFE9DA; display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{
+    padding:22px 20px 16px; border-bottom:1px solid rgba(255,255,255,.09);
+  }
+  .brand .mark{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:34px; height:34px; border:1.5px solid var(--gold); border-radius:3px;
+    color:var(--gold); font-weight:700; font-size:15px; margin-bottom:10px;
+  }
+  .brand .title{font-weight:700; font-size:15.5px; letter-spacing:.2px;}
+  .brand .sub{font-size:11.5px; color:#9AA5B8; margin-top:3px;}
+  nav{padding:14px 10px; flex:1;}
+  .nav-item{
+    display:flex; align-items:center; gap:10px; padding:10px 12px; margin-bottom:3px;
+    border-radius:6px; cursor:pointer; color:#C9CFDB; font-size:14px; transition:background .12s;
+    border-left:2px solid transparent;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.06);}
+  .nav-item.active{background:rgba(192,152,46,.14); color:#F3E8C9; border-left:2px solid var(--gold);}
+  .nav-icon{width:16px; text-align:center; opacity:.85; font-size:13px;}
+  .side-foot{padding:14px 20px; font-size:11px; color:#77839A; border-top:1px solid rgba(255,255,255,.08);}
+
+  /* Main */
+  .main{flex:1; min-width:0;}
+  .topbar{
+    background:var(--paper); border-bottom:1px solid var(--line);
+    padding:16px 28px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .topbar h1{font-size:19px; margin:0; font-weight:700;}
+  .topbar .today{font-size:12.5px; color:var(--muted);}
+  .content{padding:24px 28px 60px;}
+
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:22px;}
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:16px 18px;
+    position:relative; overflow:hidden;
+  }
+  .card .label{font-size:12px; color:var(--muted); margin-bottom:8px;}
+  .card .value{font-size:22px; font-weight:700;}
+  .card.accent{border-top:3px solid var(--gold);}
+  .card.warn{border-top:3px solid var(--amber);}
+  .card.bad{border-top:3px solid var(--red);}
+  .card.good{border-top:3px solid var(--green);}
+
+  .section-title{
+    font-size:14.5px; font-weight:700; margin:26px 0 10px; display:flex; align-items:center; gap:8px;
+  }
+  .section-title .dot{width:6px; height:6px; background:var(--gold); border-radius:50%; display:inline-block;}
+
+  .panel{background:var(--paper); border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  table{width:100%; border-collapse:collapse; font-size:13.8px;}
+  thead th{
+    text-align:right; background:var(--navy); color:#DCE2EC; font-weight:600; font-size:12.5px;
+    padding:10px 14px; white-space:nowrap;
+  }
+  thead th:first-child, thead th.left, tbody td.left{text-align:right;}
+  tbody td{padding:10px 14px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#FBFAF6;}
+  .empty{padding:40px 20px; text-align:center; color:var(--muted); font-size:13.5px;}
+
+  .btn{
+    border:none; cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:600;
+    padding:9px 16px; border-radius:6px; transition:filter .12s, transform .05s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-gold{background:var(--gold); color:#231A05;}
+  .btn-gold:hover{filter:brightness(1.06);}
+  .btn-navy{background:var(--navy); color:#EFE9DA;}
+  .btn-navy:hover{filter:brightness(1.15);}
+  .btn-ghost{background:transparent; color:var(--navy-3); border:1px solid var(--line);}
+  .btn-ghost:hover{background:#F1EEE6;}
+  .btn-danger{background:var(--red-bg); color:var(--red);}
+  .btn-sm{padding:6px 11px; font-size:12.5px; border-radius:5px;}
+
+  .badge{display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600;}
+  .badge.paid{background:var(--green-bg); color:var(--green);}
+  .badge.due-soon{background:var(--amber-bg); color:var(--amber);}
+  .badge.overdue{background:var(--red-bg); color:var(--red);}
+  .badge.upcoming{background:#EEF0F4; color:var(--navy-3);}
+  .badge.closed{background:#EEEAF7; color:#5B4E8A;}
+
+  .toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; flex-wrap:wrap;}
+  .search{
+    padding:8px 12px; border:1px solid var(--line); border-radius:6px; font-family:inherit; font-size:13.5px;
+    background:var(--paper); min-width:220px;
+  }
+  .search:focus{outline:none; border-color:var(--navy-3);}
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(21,34,56,.5); display:none;
+    align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--paper); border-radius:10px; width:100%; max-width:460px;
+    max-height:88vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.25);
+  }
+  .modal-head{padding:18px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+  .modal-head h3{margin:0; font-size:16px;}
+  .modal-close{cursor:pointer; color:var(--muted); font-size:18px; background:none; border:none;}
+  .modal-body{padding:18px 22px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; color:var(--muted); margin-bottom:5px; font-weight:600;}
+  .field input, .field select{
+    width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:6px;
+    font-family:inherit; font-size:13.8px; background:#FDFCF9;
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--navy-3); background:#fff;}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .modal-foot{padding:16px 22px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px;}
+  .hint{font-size:11.5px; color:var(--muted); margin-top:5px;}
+
+  .back-link{cursor:pointer; color:var(--navy-3); font-size:13px; font-weight:600; margin-bottom:14px; display:inline-block;}
+  .back-link:hover{text-decoration:underline;}
+
+  .loan-head{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:18px;}
+  .loan-info-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:16px 20px; margin-bottom:20px;}
+  .info-item .k{font-size:11.5px; color:var(--muted); margin-bottom:4px;}
+  .info-item .v{font-size:15px; font-weight:700;}
+
+  .progress-track{height:8px; background:#EDEAE0; border-radius:6px; overflow:hidden; display:flex; width:180px;}
+  .progress-fill{height:100%; background:var(--green);}
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--navy); color:#EFE9DA; padding:11px 20px; border-radius:7px; font-size:13.5px;
+    box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:100; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+
+  .loading-note{color:var(--muted); font-size:13px; padding:30px; text-align:center;}
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:#D8D2C2; border-radius:4px;}
+
+  /* Login */
+  .login-modal{max-width:360px;}
+  .login-icon{font-size:34px; margin-bottom:4px;}
+  .login-error{color:var(--red); font-size:12.5px; min-height:18px; margin-top:-4px; text-align:left;}
+
+  /* Reminder banner */
+  .reminder-banner{
+    margin:14px 28px 0; background:var(--red-bg); border:1px solid var(--red);
+    border-radius:8px; padding:12px 16px;
+  }
+  .reminder-banner-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .reminder-banner-head b{color:var(--red); font-size:14px;}
+  .reminder-close{background:none; border:none; color:var(--red); font-size:16px; cursor:pointer;}
+  .reminder-chip-list{display:flex; flex-wrap:wrap; gap:8px;}
+  .reminder-chip{
+    background:var(--paper); border:1px solid var(--red); color:var(--red);
+    padding:5px 11px; border-radius:20px; font-size:12.5px; font-weight:600;
+  }
+  .reminder-chip .sub{font-weight:400; color:var(--muted); margin-left:4px;}
+
+  /* NPL classification badges */
+  .badge.npl{background:var(--red-bg); color:var(--red);}
+  .badge.watch{background:var(--amber-bg); color:var(--amber);}
+  .badge.normal{background:var(--green-bg); color:var(--green);}
+  .badge.approval-pending{background:var(--amber-bg); color:var(--amber);}
+  .badge.approval-approved{background:var(--green-bg); color:var(--green);}
+
+  /* User management */
+  .user-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 16px; border-bottom:1px solid var(--line);
+  }
+  .user-row:last-child{border-bottom:none;}
+  .user-role-tag{font-size:11.5px; padding:3px 9px; border-radius:20px; font-weight:600; margin-left:8px;}
+  .user-role-tag.admin{background:var(--gold-soft); color:#7A5D14;}
+  .user-role-tag.staff{background:#EEF0F4; color:var(--navy-3);}
+
+  .print-only{display:none;}
+
+  @media print{
+    @page{ size: A4; margin: 15mm; }
+    .contract-page-break{ break-before: page; page-break-before: always; }
+    *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body{ background:#fff; }
+    .sidebar, .topbar, .toolbar, .back-link, .overlay, .toast, .no-print, .reminder-banner{ display:none !important; }
+    .main{ width:100%; }
+    .content{ padding:0; }
+    .print-only{ display:block; margin-bottom:16px; }
+    .print-only .p-title{ font-size:19px; font-weight:700; }
+    .print-only .p-sub{ font-size:12px; color:var(--muted); margin-top:2px; }
+    .panel{ border:none; box-shadow:none; }
+    .contract-panel{ max-width:100% !important; padding:0 !important; }
+    .card{ break-inside:avoid; border:1px solid #ccc; }
+    table thead th:last-child, table tbody td:last-child{ display:none; }
+    thead th{ background:#eee !important; color:#111 !important; }
+    .badge{ border:1px solid currentColor; background:#fff !important; }
+    .badge.paid{ color:var(--green); }
+    .badge.overdue{ color:var(--red); }
+    .badge.due-soon{ color:var(--amber); }
+    .progress-track{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="overlay show" id="loginOverlay">
+  <div class="modal login-modal">
+    <div class="modal-body" style="text-align:center; padding-top:26px;">
+      <div class="login-icon">🔐</div>
+      <h3 style="margin:0 0 4px;">ចូលប្រើប្រព័ន្ធកម្ចី</h3>
+      <div style="color:var(--muted); font-size:12.5px; margin-bottom:18px;">សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងលេខសម្ងាត់</div>
+      <div class="field" style="text-align:left;">
+        <label>ឈ្មោះអ្នកប្រើ (Username)</label>
+        <input type="text" id="loginUser" placeholder="Username" autocomplete="username">
+      </div>
+      <div class="field" style="text-align:left;">
+        <label>លេខសម្ងាត់ (Password)</label>
+        <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+      </div>
+      <div id="loginError" class="login-error"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:center;">
+      <button class="btn btn-gold" id="btnLogin" style="width:100%;">ចូល</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="appRoot" style="display:none;">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">ក</div>
+      <div class="title">ប្រព័ន្ធគ្រប់គ្រងកម្ចី</div>
+      <div class="sub">Loan Manager</div>
+    </div>
+    <nav>
+      <div class="nav-item" data-view="dashboard"><span class="nav-icon">◆</span> ផ្ទាំងគ្រប់គ្រង</div>
+      <div class="nav-item" data-view="reports" id="reportsNavItem"><span class="nav-icon">▦</span> របាយការណ៍</div>
+      <div class="nav-item" data-view="risk" id="riskNavItem"><span class="nav-icon">⚠</span> ហានិភ័យ / NPL</div>
+      <div class="nav-item" data-view="customers"><span class="nav-icon">☰</span> អតិថិជន</div>
+      <div class="nav-item" data-view="loans"><span class="nav-icon">▤</span> កម្ចីទាំងអស់</div>
+      <div class="nav-item" data-view="users" id="usersNavItem" style="display:none;"><span class="nav-icon">👤</span> អ្នកប្រើប្រាស់</div>
+      <div class="nav-item" data-view="settings" id="settingsNavItem"><span class="nav-icon">⚙</span> ការកំណត់</div>
+    </nav>
+    <div class="side-foot">
+      <div id="sideUserLabel" style="color:#DCE2EC; font-weight:600; margin-bottom:6px;">—</div>
+      <div style="margin-bottom:8px;">ទិន្នន័យត្រូវបានចែករំលែករវាងគ្រប់ឧបករណ៍ និងអ្នកប្រើប្រាស់ទាំងអស់</div>
+      <span class="back-link" id="btnLogout" style="color:#E8B4AC;">ចាកចេញ</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">ផ្ទាំងគ្រប់គ្រង</h1>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="btn btn-ghost btn-sm" id="refreshBtn">⟳ ផ្ទុកទិន្នន័យចុងក្រោយ</button>
+        <div class="today" id="todayLabel"></div>
+      </div>
+    </div>
+    <div id="reminderBanner" class="reminder-banner no-print" style="display:none;"></div>
+    <div class="content" id="content">
+      <div class="loading-note">កំពុងផ្ទុកទិន្នន័យ...</div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Storage shim (uses browser localStorage so data saves when this file is opened directly) ---------- */
+(function(){
+  const PREFIX = 'loan_system:';
+  // Detect whether localStorage is actually usable (Safari and some browsers
+  // block it entirely when a page is opened directly as a file, i.e. file://)
+  let storageWorks = true;
+  try{
+    const testKey = PREFIX + '__test__';
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+  }catch(e){ storageWorks = false; }
+
+  window.__storageWorks = storageWorks;
+
+  window.storage = {
+    async get(key, shared){
+      if(!storageWorks) throw new Error('Browser storage (localStorage) is blocked on this page.');
+      const raw = localStorage.getItem(PREFIX + key);
+      if(raw === null || raw === undefined) return null;
+      return { key, value: raw, shared: !!shared };
+    },
+    async set(key, value, shared){
+      if(!storageWorks) throw new Error('Browser storage (localStorage) is blocked on this page.');
+      localStorage.setItem(PREFIX + key, value);
+      return { key, value, shared: !!shared };
+    },
+    async delete(key, shared){
+      if(!storageWorks) throw new Error('Browser storage (localStorage) is blocked on this page.');
+      localStorage.removeItem(PREFIX + key);
+      return { key, deleted:true, shared: !!shared };
+    },
+    async list(prefix, shared){
+      if(!storageWorks) throw new Error('Browser storage (localStorage) is blocked on this page.');
+      const keys = [];
+      const p = PREFIX + (prefix||'');
+      for(let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if(k && k.indexOf(p) === 0) keys.push(k.slice(PREFIX.length));
+      }
+      return { keys, prefix, shared: !!shared };
+    }
+  };
+
+  if(!storageWorks){
+    window.addEventListener('DOMContentLoaded', ()=>{
+      const banner = document.createElement('div');
+      banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 16px;font-size:13px;text-align:center;font-family:sans-serif;';
+      banner.textContent = '⚠ កម្មវិធីនេះមិនអាចរក្សាទុកទិន្នន័យបានទេ ព្រោះ browser នេះទប់ស្កាត់ការផ្ទុកទិន្នន័យសម្រាប់ file ដែលបើកដោយផ្ទាល់ (ជាធម្មតាកើតឡើងលើ Safari)។ សូមប្រើ Chrome ឬ Edge ជំនួស។';
+      document.body.appendChild(banner);
+    });
+  }
+})();
+
+/* ---------- Utilities ---------- */
+const $ = (sel, el=document) => el.querySelector(sel);
+const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+const fmt = n => (Math.round((n||0)*100)/100).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const todayStr = () => new Date().toISOString().slice(0,10);
+const kDate = d => { const dt = new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}); };
+const addMonths = (dateStr, n) => { const d = new Date(dateStr+'T00:00:00'); d.setMonth(d.getMonth()+n); return d.toISOString().slice(0,10); };
+
+/* ---------- Khmer number-to-words (for spelling out contract amounts) ---------- */
+function numberToKhmerWords(num){
+  num = Math.round(num);
+  if(num === 0) return 'សូន្យ';
+  const digitWords = ['','មួយ','ពីរ','បី','បួន','ប្រាំ','ប្រាំមួយ','ប្រាំពីរ','ប្រាំបី','ប្រាំបួន'];
+  const tensWords = {1:'ដប់',2:'ម្ភៃ',3:'សាមសិប',4:'សែសិប',5:'ហាសិប',6:'ហុកសិប',7:'ចិតសិប',8:'ប៉ែតសិប',9:'កៅសិប'};
+
+  function convertChunk(n){
+    if(n === 0) return '';
+    let str = '';
+    const senD = Math.floor(n/100000)%10;
+    const munD = Math.floor(n/10000)%10;
+    const poanD = Math.floor(n/1000)%10;
+    const royD = Math.floor(n/100)%10;
+    const tensD = Math.floor(n/10)%10;
+    const unitsD = n%10;
+
+    if(senD) str += digitWords[senD] + 'សែន';
+    if(munD) str += digitWords[munD] + 'ម៉ឺន';
+    if(poanD) str += digitWords[poanD] + 'ពាន់';
+    if(royD) str += digitWords[royD] + 'រយ';
+
+    if(tensD === 0){
+      if(unitsD) str += digitWords[unitsD];
+    } else if(tensD === 1){
+      str += 'ដប់';
+      if(unitsD) str += digitWords[unitsD];
+    } else if(tensD === 2){
+      str += 'ម្ភៃ';
+      if(unitsD) str += digitWords[unitsD];
+    } else {
+      str += tensWords[tensD];
+      if(unitsD) str += digitWords[unitsD];
+    }
+    return str;
+  }
+
+  let chunks = [];
+  let n = num;
+  while(n > 0){ chunks.push(n % 1000000); n = Math.floor(n / 1000000); }
+
+  let result = '';
+  for(let i = chunks.length - 1; i >= 0; i--){
+    const c = chunks[i];
+    if(c === 0) continue;
+    result += convertChunk(c);
+    if(i > 0) result += 'លាន'.repeat(i);
+  }
+  return result;
+}
+
+function amountToKhmerWords(amount){
+  const dollars = Math.floor(amount + 1e-9);
+  const cents = Math.round((amount - dollars) * 100);
+  let words = numberToKhmerWords(dollars) + ' ដុល្លារអាមេរិក';
+  if(cents === 0){ words += 'គត់'; }
+  else { words += ' និង ' + numberToKhmerWords(cents) + ' សេន'; }
+  return words;
+}
+
+function rateToKhmerWords(rate){
+  const digitWords = ['សូន្យ','មួយ','ពីរ','បី','បួន','ប្រាំ','ប្រាំមួយ','ប្រាំពីរ','ប្រាំបី','ប្រាំបួន'];
+  const parts = String(rate).split('.');
+  const intPart = parseInt(parts[0]||'0', 10);
+  let words = numberToKhmerWords(intPart);
+  if(parts[1]){
+    const fracDigits = parts[1].replace(/0+$/, '');
+    if(fracDigits.length){
+      words += 'ក្បៀស' + fracDigits.split('').map(d => digitWords[parseInt(d,10)]).join('');
+    }
+  }
+  return words + 'ភាគរយ';
+}
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__toastT); window.__toastT = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---------- Auth / Users ---------- */
+let users = [];
+let currentUser = null;
+
+async function loadUsers(){
+  try{
+    const res = await window.storage.get('users', true);
+    users = res ? JSON.parse(res.value) : [];
+  }catch(e){ users = []; }
+  if(users.length === 0){
+    users = [{ id: uid(), username:'ADMIN', password:'admin123', role:'admin', createdAt: todayStr() }];
+    await saveUsers();
+  }
+}
+async function saveUsers(){
+  try{ await window.storage.set('users', JSON.stringify(users), true); }
+  catch(e){ toast('មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យអ្នកប្រើប្រាស់'); }
+}
+function isAdmin(){ return !!(currentUser && currentUser.role === 'admin'); }
+
+/* ---------- Granular permissions for staff (ADMIN always has full access) ---------- */
+const PERMISSION_DEFS = [
+  { key:'viewReports',   label:'មើលរបាយការណ៍ ថ្ងៃ/ខែ/ឆ្នាំ' },
+  { key:'viewRisk',      label:'មើលរបាយការណ៍ហានិភ័យ / NPL' },
+  { key:'viewSettings',  label:'មើលទំព័រ \"ការកំណត់\"' },
+  { key:'editSettings',  label:'កែប្រែព័ត៌មានម្ចាស់ប្រាក់ (ក្នុងការកំណត់)' },
+  { key:'deleteCustomer',label:'លុបអតិថិជន' },
+  { key:'deleteLoan',    label:'លុបកម្ចី' },
+  { key:'approveLoan',   label:'អនុម័តកម្ចី' }
+];
+function defaultPermissions(){
+  const p = {};
+  PERMISSION_DEFS.forEach(d => p[d.key] = false);
+  return p;
+}
+function hasPermission(key){
+  if(isAdmin()) return true;
+  return !!(currentUser && currentUser.permissions && currentUser.permissions[key]);
+}
+
+async function tryLogin(){
+  const u = $('#loginUser').value.trim();
+  const p = $('#loginPass').value;
+  const errEl = $('#loginError');
+  await loadUsers();
+  const match = users.find(x => x.username === u && x.password === p);
+  if(!match){
+    errEl.textContent = 'ឈ្មោះអ្នកប្រើ ឬលេខសម្ងាត់មិនត្រឹមត្រូវ';
+    return;
+  }
+  currentUser = match;
+  errEl.textContent = '';
+  $('#loginOverlay').classList.remove('show');
+  $('#appRoot').style.display = 'flex';
+  $('#usersNavItem').style.display = isAdmin() ? 'flex' : 'none';
+  $('#reportsNavItem').style.display = hasPermission('viewReports') ? 'flex' : 'none';
+  $('#riskNavItem').style.display = hasPermission('viewRisk') ? 'flex' : 'none';
+  $('#settingsNavItem').style.display = hasPermission('viewSettings') ? 'flex' : 'none';
+  $('#sideUserLabel').textContent = `${currentUser.username} · ${currentUser.role==='admin' ? 'អ្នកគ្រប់គ្រង' : 'បុគ្គលិក'}`;
+  await loadData();
+  await loadUsers();
+  navTo('dashboard');
+  checkReminders(true);
+}
+
+function doLogout(){
+  currentUser = null;
+  $('#appRoot').style.display = 'none';
+  $('#loginOverlay').classList.add('show');
+  $('#loginUser').value = '';
+  $('#loginPass').value = '';
+  $('#loginError').textContent = '';
+  reminderDismissed = false;
+}
+
+/* ---------- Storage layer ---------- */
+let customers = [];
+let loans = [];
+let lenderInfo = { name:'', idCard:'', address:'', phone:'', gender:'', age:'', idIssueDate:'' };
+
+async function loadData(){
+  try{
+    const c = await window.storage.get('customers', true);
+    customers = c ? JSON.parse(c.value) : [];
+  }catch(e){ customers = []; }
+  try{
+    const l = await window.storage.get('loans', true);
+    loans = l ? JSON.parse(l.value) : [];
+  }catch(e){ loans = []; }
+  try{
+    const li = await window.storage.get('lenderInfo', true);
+    lenderInfo = li ? JSON.parse(li.value) : { name:'', idCard:'', address:'', phone:'' };
+  }catch(e){ lenderInfo = { name:'', idCard:'', address:'', phone:'', gender:'', age:'', idIssueDate:'' }; }
+}
+async function saveLenderInfo(){
+  try{ await window.storage.set('lenderInfo', JSON.stringify(lenderInfo), true); }
+  catch(e){ toast('មានបញ្ហាក្នុងការរក្សាទុកព័ត៌មានម្ចាស់ប្រាក់: ' + (e && e.message ? e.message : e)); }
+}
+async function saveCustomers(){
+  try{ await window.storage.set('customers', JSON.stringify(customers), true); }
+  catch(e){ toast('មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យអតិថិជន: ' + (e && e.message ? e.message : e)); }
+}
+async function saveLoans(){
+  try{ await window.storage.set('loans', JSON.stringify(loans), true); }
+  catch(e){ toast('មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យកម្ចី: ' + (e && e.message ? e.message : e)); }
+}
+
+/* ---------- Schedule generation ---------- */
+function buildSchedule(loan){
+  const { principal, rate, term, startDate, interestType } = loan;
+  const schedule = [];
+
+  if(interestType === 'interest_only'){
+    // Pay interest only every month; full principal due at the final month.
+    for(let n=1;n<=term;n++){
+      const interestDue = principal * (rate/100);
+      const principalDue = (n===term) ? principal : 0;
+      schedule.push({
+        id: uid(),
+        idx: n,
+        dueDate: addMonths(startDate, n),
+        principalDue: principalDue,
+        interestDue: interestDue,
+        totalDue: principalDue + interestDue,
+        paid: 0,
+        payments: []
+      });
+    }
+    return schedule;
+  }
+
+  if(interestType === 'emi'){
+    // Equal Monthly Installment: fixed total payment every month,
+    // interest portion shrinks and principal portion grows over time.
+    const i = rate/100;
+    let remaining = principal;
+    const payment = i === 0
+      ? principal/term
+      : principal * i / (1 - Math.pow(1+i, -term));
+    for(let n=1;n<=term;n++){
+      let interestDue = remaining * i;
+      let principalDue = payment - interestDue;
+      if(n === term){ principalDue = remaining; } // absorb rounding on final month
+      remaining = Math.max(0, remaining - principalDue);
+      schedule.push({
+        id: uid(),
+        idx: n,
+        dueDate: addMonths(startDate, n),
+        principalDue: principalDue,
+        interestDue: interestDue,
+        totalDue: principalDue + interestDue,
+        paid: 0,
+        payments: []
+      });
+    }
+    return schedule;
+  }
+
+  let remaining = principal;
+  const principalPerMonth = principal / term;
+  for(let i=1;i<=term;i++){
+    let interestDue;
+    if(interestType === 'flat'){
+      interestDue = principal * (rate/100);
+    } else {
+      interestDue = remaining * (rate/100);
+    }
+    const principalDue = principalPerMonth;
+    remaining = Math.max(0, remaining - principalDue);
+    schedule.push({
+      id: uid(),
+      idx: i,
+      dueDate: addMonths(startDate, i),
+      principalDue: principalDue,
+      interestDue: interestDue,
+      totalDue: principalDue + interestDue,
+      paid: 0,
+      payments: [] // {amount, date}
+    });
+  }
+  return schedule;
+}
+
+function installmentStatus(inst){
+  if(inst.paid >= inst.totalDue - 0.005) return 'paid';
+  const today = todayStr();
+  if(inst.dueDate < today) return 'overdue';
+  const daysAway = (new Date(inst.dueDate) - new Date(today)) / 86400000;
+  if(daysAway <= 7) return 'due-soon';
+  return 'upcoming';
+}
+const statusLabel = { paid:'បានទូទាត់', 'due-soon':'ជិតដល់កំណត់', overdue:'ហួសកំណត់', upcoming:'មិនទាន់ដល់កំណត់' };
+
+function loanTotals(loan){
+  let totalDue=0, totalPaid=0, overdueAmt=0, overdueCount=0, dueSoonCount=0;
+  loan.schedule.forEach(inst=>{
+    totalDue += inst.totalDue;
+    totalPaid += inst.paid;
+    const st = installmentStatus(inst);
+    if(st==='overdue'){ overdueAmt += (inst.totalDue - inst.paid); overdueCount++; }
+    if(st==='due-soon') dueSoonCount++;
+  });
+  const outstanding = Math.max(0, totalDue - totalPaid);
+  const closed = outstanding <= 0.005;
+  return { totalDue, totalPaid, outstanding, overdueAmt, overdueCount, dueSoonCount, closed };
+}
+
+function interestTypeLabel(type){
+  if(type==='flat') return 'ថេរ';
+  if(type==='emi') return 'EMI';
+  if(type==='interest_only') return 'ការប្រាក់ត្រឹមតែ';
+  return 'តាមសល់';
+}
+
+function customerName(id){
+  const c = customers.find(c=>c.id===id);
+  return c ? c.name : '—';
+}
+
+/* ---------- Router ---------- */
+let currentView = 'dashboard';
+let currentLoanId = null;
+let dashPeriodType = 'day';
+let dashPeriodValue = todayStr();
+
+function navTo(view, opts={}){
+  currentView = view;
+  currentLoanId = opts.loanId || null;
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+  const titles = { dashboard:'ផ្ទាំងគ្រប់គ្រង', reports:'របាយការណ៍ ថ្ងៃ/ខែ/ឆ្នាំ', risk:'របាយការណ៍ហានិភ័យ / NPL', customers:'អតិថិជន', loans:'កម្ចីទាំងអស់', loanDetail:'ព័ត៌មានលម្អិតកម្ចី', users:'អ្នកប្រើប្រាស់', settings:'ការកំណត់', contract:'កិច្ចសន្យាខ្ចីប្រាក់' };
+  $('#pageTitle').textContent = titles[view] || '';
+  render();
+}
+$$('.nav-item').forEach(n => n.addEventListener('click', async ()=>{ await loadData(); if(isAdmin()) await loadUsers(); navTo(n.dataset.view); }));
+
+async function refreshFromServer(silent){
+  await loadData();
+  render();
+  if(!silent) toast('ទិន្នន័យត្រូវបានធ្វើបច្ចុប្បន្នភាព');
+}
+
+function render(){
+  if(currentView==='users' && !isAdmin()) currentView = 'dashboard';
+  if(currentView==='reports' && !hasPermission('viewReports')) currentView = 'dashboard';
+  if(currentView==='risk' && !hasPermission('viewRisk')) currentView = 'dashboard';
+  if(currentView==='settings' && !hasPermission('viewSettings')) currentView = 'dashboard';
+  if(currentView==='dashboard') renderDashboard();
+  else if(currentView==='reports') renderReports();
+  else if(currentView==='risk') renderRisk();
+  else if(currentView==='customers') renderCustomers();
+  else if(currentView==='loans') renderLoans();
+  else if(currentView==='loanDetail') renderLoanDetail(currentLoanId);
+  else if(currentView==='users') renderUsers();
+  else if(currentView==='settings') renderSettings();
+  else if(currentView==='contract') renderContract(currentLoanId);
+  checkReminders(false);
+}
+
+function getAllPayments(){
+  const list = [];
+  loans.forEach(loan=>{
+    const cust = customerName(loan.customerId);
+    loan.schedule.forEach(inst=>{
+      (inst.payments||[]).forEach(p=>{
+        list.push({ date:p.date, amount:p.amount, loanId:loan.id, custName:cust, instIdx:inst.idx });
+      });
+    });
+  });
+  return list;
+}
+
+function matchesPeriod(dateStr, type, value){
+  if(!dateStr || !value) return false;
+  if(type==='day') return dateStr === value;
+  if(type==='month') return dateStr.slice(0,7) === value;
+  if(type==='year') return dateStr.slice(0,4) === String(value);
+  return false;
+}
+
+function periodSummary(type, value){
+  const payments = getAllPayments().filter(p=>matchesPeriod(p.date, type, value));
+  const collected = payments.reduce((s,p)=>s+p.amount,0);
+  const newLoans = loans.filter(l=>matchesPeriod(l.startDate, type, value));
+  const newLoansAmt = newLoans.reduce((s,l)=>s+l.principal,0);
+  return { collected, paymentCount: payments.length, newLoansCount:newLoans.length, newLoansAmt };
+}
+
+function periodLabel(type){
+  return type==='day' ? 'ថ្ងៃ' : type==='month' ? 'ខែ' : 'ឆ្នាំ';
+}
+
+function periodControlHtml(){
+  const type = dashPeriodType, value = dashPeriodValue;
+  let inputHtml;
+  if(type==='day') inputHtml = `<input type="date" id="periodInput" value="${value}">`;
+  else if(type==='month') inputHtml = `<input type="month" id="periodInput" value="${value}">`;
+  else inputHtml = `<input type="number" id="periodInput" value="${value}" style="width:100px" min="2000" max="2100">`;
+
+  return `
+  <div class="section-title"><span class="dot"></span> សង្ខេបតាមកាលបរិច្ឆេទ</div>
+  <div class="panel" style="padding:16px 20px; margin-bottom:22px;">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm ${type==='day'?'btn-navy':'btn-ghost'}" data-period-type="day">ប្រចាំថ្ងៃ</button>
+        <button class="btn btn-sm ${type==='month'?'btn-navy':'btn-ghost'}" data-period-type="month">ប្រចាំខែ</button>
+        <button class="btn btn-sm ${type==='year'?'btn-navy':'btn-ghost'}" data-period-type="year">ប្រចាំឆ្នាំ</button>
+      </div>
+      ${inputHtml}
+      <span style="color:var(--muted); font-size:12.5px;">កំពុងបង្ហាញទិន្នន័យតាម ${periodLabel(type)}</span>
+    </div>
+    <div id="periodStats"></div>
+  </div>`;
+}
+
+function periodStatsHtml(type, value){
+  const s = periodSummary(type, value);
+  return `
+    <div class="cards" style="margin-bottom:0;">
+      <div class="card good"><div class="label">ទឹកប្រាក់ប្រមូលបាន</div><div class="value num">$${fmt(s.collected)}</div></div>
+      <div class="card"><div class="label">ចំនួនប្រតិបត្តិការទូទាត់</div><div class="value num">${s.paymentCount}</div></div>
+      <div class="card accent"><div class="label">កម្ចីថ្មីបានផ្តល់</div><div class="value num">${s.newLoansCount}</div></div>
+      <div class="card"><div class="label">ទឹកប្រាក់កម្ចីថ្មី</div><div class="value num">$${fmt(s.newLoansAmt)}</div></div>
+    </div>
+  `;
+}
+
+function bindPeriodControlEvents(){
+  $$('[data-period-type]').forEach(btn=> btn.addEventListener('click', ()=>{
+    dashPeriodType = btn.dataset.periodType;
+    if(dashPeriodType==='day') dashPeriodValue = todayStr();
+    else if(dashPeriodType==='month') dashPeriodValue = todayStr().slice(0,7);
+    else dashPeriodValue = todayStr().slice(0,4);
+    renderDashboard();
+  }));
+  const inp = $('#periodInput');
+  if(inp) inp.addEventListener('change', e=>{
+    dashPeriodValue = e.target.value;
+    $('#periodStats').innerHTML = periodStatsHtml(dashPeriodType, dashPeriodValue);
+  });
+}
+
+/* ---------- Report helpers (day/month/year aggregation) ---------- */
+function collectedInRange(start, end){
+  let total=0, items=[];
+  loans.forEach(loan=>{
+    loan.schedule.forEach(inst=>{
+      (inst.payments||[]).forEach(p=>{
+        if(p.date>=start && p.date<=end){ total+=p.amount; items.push({loan, inst, payment:p}); }
+      });
+    });
+  });
+  items.sort((a,b)=> b.payment.date.localeCompare(a.payment.date));
+  return { total, count: items.length, items };
+}
+function dueInRange(start, end){
+  let total=0, items=[];
+  loans.forEach(loan=>{
+    loan.schedule.forEach(inst=>{
+      if(inst.dueDate>=start && inst.dueDate<=end){ total+=inst.totalDue; items.push({loan, inst}); }
+    });
+  });
+  items.sort((a,b)=> a.inst.dueDate.localeCompare(b.inst.dueDate));
+  return { total, count: items.length, items };
+}
+function newLoansInRange(start, end){
+  let total=0, items=[];
+  loans.forEach(loan=>{
+    if(loan.startDate>=start && loan.startDate<=end){ total+=loan.principal; items.push(loan); }
+  });
+  return { total, count: items.length, items };
+}
+function currentOutstandingTotal(){
+  let total=0;
+  loans.forEach(loan=>{ total += loanTotals(loan).outstanding; });
+  return total;
+}
+function daysInMonth(year, month){ return new Date(year, month, 0).getDate(); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function getYearOptions(){
+  const years = new Set([ new Date().getFullYear() ]);
+  loans.forEach(l=>{
+    years.add(parseInt(l.startDate.slice(0,4)));
+    l.schedule.forEach(inst=>{
+      years.add(parseInt(inst.dueDate.slice(0,4)));
+      (inst.payments||[]).forEach(p=> years.add(parseInt(p.date.slice(0,4))));
+    });
+  });
+  return Array.from(years).sort((a,b)=>b-a);
+}
+function barRow(label, due, collected, maxVal){
+  const pctDue = maxVal>0 ? (due/maxVal)*100 : 0;
+  const pctCol = maxVal>0 ? (collected/maxVal)*100 : 0;
+  return `<tr>
+    <td class="left" style="white-space:nowrap;">${label}</td>
+    <td class="num">$${fmt(due)}</td>
+    <td class="num" style="color:var(--green)">$${fmt(collected)}</td>
+    <td style="min-width:160px;">
+      <div class="progress-track" style="width:100%; background:var(--red-bg); position:relative; height:9px;">
+        <div class="progress-fill" style="width:${pctDue}%; background:var(--gold-soft); position:absolute; top:0; left:0; height:100%;"></div>
+        <div class="progress-fill" style="width:${pctCol}%; background:var(--green); position:absolute; top:0; left:0; height:100%;"></div>
+      </div>
+    </td>
+  </tr>`;
+}
+
+let reportPeriod = 'day';
+let reportDay = todayStr();
+let reportMonth = todayStr().slice(0,7);
+let reportYear = todayStr().slice(0,4);
+
+function renderReports(){
+  const outstanding = currentOutstandingTotal();
+  const tabsHtml = `
+    <div class="toolbar">
+      <div style="display:flex; gap:6px;">
+        <button class="btn ${reportPeriod==='day'?'btn-navy':'btn-ghost'} btn-sm" data-rperiod="day">ប្រចាំថ្ងៃ</button>
+        <button class="btn ${reportPeriod==='month'?'btn-navy':'btn-ghost'} btn-sm" data-rperiod="month">ប្រចាំខែ</button>
+        <button class="btn ${reportPeriod==='year'?'btn-navy':'btn-ghost'} btn-sm" data-rperiod="year">ប្រចាំឆ្នាំ</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div id="periodPicker"></div>
+        <button class="btn btn-gold btn-sm" id="exportExcelBtn">📊 Export Excel</button>
+      </div>
+    </div>
+  `;
+  $('#content').innerHTML = `${tabsHtml}<div id="reportBody"></div>`;
+  $('#exportExcelBtn').addEventListener('click', exportReportToExcel);
+
+  $$('[data-rperiod]').forEach(b=> b.addEventListener('click', ()=>{ reportPeriod = b.dataset.rperiod; renderReports(); }));
+
+  const picker = $('#periodPicker');
+  if(reportPeriod==='day'){
+    picker.innerHTML = `<input type="date" class="search" id="rDayInput" value="${reportDay}">`;
+    $('#rDayInput').addEventListener('change', e=>{ reportDay = e.target.value; renderReportBody(); });
+  } else if(reportPeriod==='month'){
+    const years = getYearOptions();
+    const [y,m] = reportMonth.split('-');
+    picker.innerHTML = `
+      <select class="search" id="rMonthSel" style="min-width:110px;">
+        ${['01','02','03','04','05','06','07','08','09','10','11','12'].map(mm=>`<option value="${mm}" ${mm===m?'selected':''}>ខែ ${parseInt(mm)}</option>`).join('')}
+      </select>
+      <select class="search" id="rYearSel" style="min-width:100px;">
+        ${years.map(yy=>`<option value="${yy}" ${String(yy)===y?'selected':''}>${yy}</option>`).join('')}
+      </select>
+    `;
+    const upd = ()=>{ reportMonth = `${$('#rYearSel').value}-${$('#rMonthSel').value}`; renderReportBody(); };
+    $('#rMonthSel').addEventListener('change', upd);
+    $('#rYearSel').addEventListener('change', upd);
+  } else {
+    const years = getYearOptions();
+    picker.innerHTML = `<select class="search" id="rYearOnlySel" style="min-width:100px;">
+      ${years.map(yy=>`<option value="${yy}" ${String(yy)===reportYear?'selected':''}>${yy}</option>`).join('')}
+    </select>`;
+    $('#rYearOnlySel').addEventListener('change', e=>{ reportYear = e.target.value; renderReportBody(); });
+  }
+  renderReportBody();
+}
+
+function exportReportToExcel(){
+  if(typeof XLSX === 'undefined'){ toast('មិនអាចផ្ទុក Excel library បានទេ សូមពិនិត្យអ៊ីនធឺណិត'); return; }
+
+  let start, end, periodLabel;
+  if(reportPeriod==='day'){
+    start = end = reportDay;
+    periodLabel = reportDay;
+  } else if(reportPeriod==='month'){
+    const [y,m] = reportMonth.split('-').map(Number);
+    start = `${reportMonth}-01`;
+    end = `${reportMonth}-${pad2(daysInMonth(y,m))}`;
+    periodLabel = reportMonth;
+  } else {
+    start = `${reportYear}-01-01`;
+    end = `${reportYear}-12-31`;
+    periodLabel = reportYear;
+  }
+
+  const col = collectedInRange(start, end);
+  const due = dueInRange(start, end);
+  const nl = newLoansInRange(start, end);
+  const outstanding = currentOutstandingTotal();
+
+  const custName = (loan) => (customers.find(c=>c.id===loan.customerId)||{}).name || '—';
+
+  const summarySheet = XLSX.utils.aoa_to_sheet([
+    ['របាយការណ៍ប្រព័ន្ធគ្រប់គ្រងកម្ចី'],
+    ['រយៈពេល', periodLabel],
+    ['បង្កើតនៅ', todayStr()],
+    [],
+    ['សន្ទស្សន៍', 'ចំនួន'],
+    ['ប្រមូលបានក្នុងរយៈពេលនេះ', col.total],
+    ['ត្រូវប្រមូលក្នុងរយៈពេលនេះ', due.total],
+    ['កម្ចីថ្មីបានផ្តល់ (ចំនួនទឹកប្រាក់)', nl.total],
+    ['កម្ចីថ្មីបានផ្តល់ (ចំនួនកម្ចី)', nl.count],
+    ['នៅជំពាក់សរុប (បច្ចុប្បន្ន)', outstanding],
+  ]);
+
+  const paymentRows = [['ថ្ងៃទូទាត់', 'អតិថិជន', 'លេខកម្ចី', 'ចំនួនទឹកប្រាក់ ($)']];
+  col.items.forEach(({loan, payment})=>{
+    paymentRows.push([payment.date, custName(loan), loan.id.slice(0,8), payment.amount]);
+  });
+  const paymentsSheet = XLSX.utils.aoa_to_sheet(paymentRows);
+
+  const dueRows = [['ថ្ងៃត្រូវសង', 'អតិថិជន', 'លេខកម្ចី', 'ចំនួនត្រូវសង ($)', 'ស្ថានភាព']];
+  due.items.forEach(({loan, inst})=>{
+    dueRows.push([inst.dueDate, custName(loan), loan.id.slice(0,8), inst.totalDue, inst.paid ? 'បានសង' : 'មិនទាន់សង']);
+  });
+  const dueSheet = XLSX.utils.aoa_to_sheet(dueRows);
+
+  const newLoanRows = [['ថ្ងៃចាប់ផ្តើម', 'អតិថិជន', 'ចំនួនប្រាក់កម្ចី ($)', 'អត្រាការប្រាក់ (%)', 'រយៈពេល (ខែ)']];
+  nl.items.forEach(loan=>{
+    newLoanRows.push([loan.startDate, custName(loan), loan.principal, loan.rate, loan.term]);
+  });
+  const newLoansSheet = XLSX.utils.aoa_to_sheet(newLoanRows);
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, summarySheet, 'សង្ខេប');
+  XLSX.utils.book_append_sheet(wb, paymentsSheet, 'ការទូទាត់');
+  XLSX.utils.book_append_sheet(wb, dueSheet, 'ត្រូវសង');
+  XLSX.utils.book_append_sheet(wb, newLoansSheet, 'កម្ចីថ្មី');
+
+  XLSX.writeFile(wb, `របាយការណ៍_${periodLabel}.xlsx`);
+  toast('បាន Export ជា Excel ដោយជោគជ័យ');
+}
+
+function renderReportBody(){
+  const body = $('#reportBody');
+  const outstanding = currentOutstandingTotal();
+  let start, end, breakdownRows = '', breakdownHead = '';
+
+  if(reportPeriod==='day'){
+    start = end = reportDay;
+    const col = collectedInRange(start,end);
+    const due = dueInRange(start,end);
+    const nl = newLoansInRange(start,end);
+    body.innerHTML = `
+      <div class="cards">
+        <div class="card good"><div class="label">ប្រមូលបានថ្ងៃនេះ</div><div class="value num">$${fmt(col.total)}</div></div>
+        <div class="card accent"><div class="label">ត្រូវប្រមូលថ្ងៃនេះ</div><div class="value num">$${fmt(due.total)}</div></div>
+        <div class="card warn"><div class="label">កម្ចីថ្មីបានផ្តល់</div><div class="value num">$${fmt(nl.total)} <span style="font-size:12px; color:var(--muted)">(${nl.count})</span></div></div>
+        <div class="card"><div class="label">នៅជំពាក់សរុប (បច្ចុប្បន្ន)</div><div class="value num">$${fmt(outstanding)}</div></div>
+      </div>
+      <div class="section-title"><span class="dot" style="background:var(--gold)"></span> តំណាក់កាលត្រូវសងថ្ងៃនេះ (${due.count})</div>
+      <div class="panel">${due.items.length ? renderDueList(due.items) : '<div class="empty">មិនមានតំណាក់កាលត្រូវសងថ្ងៃនេះទេ</div>'}</div>
+      <div class="section-title"><span class="dot" style="background:var(--green)"></span> ការទូទាត់ដែលបានកត់ត្រាថ្ងៃនេះ (${col.count})</div>
+      <div class="panel">${col.items.length ? renderPaymentList(col.items) : '<div class="empty">មិនមានការទូទាត់ដែលបានកត់ត្រាថ្ងៃនេះទេ</div>'}</div>
+    `;
+    bindOpenLoanLinks();
+    return;
+  }
+
+  if(reportPeriod==='month'){
+    const [y,m] = reportMonth.split('-').map(Number);
+    start = `${reportMonth}-01`;
+    end = `${reportMonth}-${pad2(daysInMonth(y,m))}`;
+    const col = collectedInRange(start,end);
+    const due = dueInRange(start,end);
+    const nl = newLoansInRange(start,end);
+    const rate = due.total>0 ? (col.total/due.total*100) : 0;
+
+    const dCount = daysInMonth(y,m);
+    let dayRows = [];
+    let maxVal = 1;
+    for(let d=1; d<=dCount; d++){
+      const ds = `${reportMonth}-${pad2(d)}`;
+      const dDue = dueInRange(ds,ds).total;
+      const dCol = collectedInRange(ds,ds).total;
+      maxVal = Math.max(maxVal, dDue, dCol);
+      dayRows.push({label:`ថ្ងៃទី ${d}`, due:dDue, col:dCol});
+    }
+    breakdownRows = dayRows.map(r=> barRow(r.label, r.due, r.col, maxVal)).join('');
+
+    body.innerHTML = `
+      <div class="cards">
+        <div class="card good"><div class="label">ប្រមូលបានក្នុងខែ</div><div class="value num">$${fmt(col.total)}</div></div>
+        <div class="card accent"><div class="label">ត្រូវប្រមូលក្នុងខែ</div><div class="value num">$${fmt(due.total)}</div></div>
+        <div class="card warn"><div class="label">អត្រាប្រមូលបាន</div><div class="value num">${fmt(rate)}%</div></div>
+        <div class="card"><div class="label">កម្ចីថ្មី / នៅជំពាក់សរុប</div><div class="value num">$${fmt(nl.total)} <span style="font-size:12px; color:var(--muted)">/ $${fmt(outstanding)}</span></div></div>
+      </div>
+      <div class="section-title"><span class="dot"></span> តាមថ្ងៃក្នុងខែ</div>
+      <div class="panel"><table><thead><tr><th class="left">ថ្ងៃ</th><th>ត្រូវប្រមូល</th><th>បានប្រមូល</th><th></th></tr></thead><tbody>${breakdownRows}</tbody></table></div>
+    `;
+    return;
+  }
+
+  // year
+  start = `${reportYear}-01-01`;
+  end = `${reportYear}-12-31`;
+  const col = collectedInRange(start,end);
+  const due = dueInRange(start,end);
+  const nl = newLoansInRange(start,end);
+  const rate = due.total>0 ? (col.total/due.total*100) : 0;
+
+  let monthRows = [];
+  let maxVal = 1;
+  const monthNames = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+  for(let m=1; m<=12; m++){
+    const mm = pad2(m);
+    const s = `${reportYear}-${mm}-01`;
+    const e = `${reportYear}-${mm}-${pad2(daysInMonth(parseInt(reportYear), m))}`;
+    const mDue = dueInRange(s,e).total;
+    const mCol = collectedInRange(s,e).total;
+    maxVal = Math.max(maxVal, mDue, mCol);
+    monthRows.push({label:monthNames[m-1], due:mDue, col:mCol});
+  }
+  breakdownRows = monthRows.map(r=> barRow(r.label, r.due, r.col, maxVal)).join('');
+
+  body.innerHTML = `
+    <div class="cards">
+      <div class="card good"><div class="label">ប្រមូលបានក្នុងឆ្នាំ</div><div class="value num">$${fmt(col.total)}</div></div>
+      <div class="card accent"><div class="label">ត្រូវប្រមូលក្នុងឆ្នាំ</div><div class="value num">$${fmt(due.total)}</div></div>
+      <div class="card warn"><div class="label">អត្រាប្រមូលបាន</div><div class="value num">${fmt(rate)}%</div></div>
+      <div class="card"><div class="label">កម្ចីថ្មី / នៅជំពាក់សរុប</div><div class="value num">$${fmt(nl.total)} <span style="font-size:12px; color:var(--muted)">/ $${fmt(outstanding)}</span></div></div>
+    </div>
+    <div class="section-title"><span class="dot"></span> តាមខែក្នុងឆ្នាំ</div>
+    <div class="panel"><table><thead><tr><th class="left">ខែ</th><th>ត្រូវប្រមូល</th><th>បានប្រមូល</th><th></th></tr></thead><tbody>${breakdownRows}</tbody></table></div>
+  `;
+}
+
+/* ---------- Risk / NPL / Aging ---------- */
+function daysOverdue(dueDate){
+  const today = todayStr();
+  if(dueDate >= today) return 0;
+  return Math.round((new Date(today) - new Date(dueDate)) / 86400000);
+}
+
+function loanMaxDaysOverdue(loan){
+  let max = 0;
+  loan.schedule.forEach(inst=>{
+    if(inst.paid < inst.totalDue - 0.005){
+      max = Math.max(max, daysOverdue(inst.dueDate));
+    }
+  });
+  return max;
+}
+
+function loanRiskClass(days){
+  if(days <= 0) return 'normal';
+  if(days <= 90) return 'watch';
+  return 'npl';
+}
+const riskLabel = { normal:'ធម្មតា', watch:'ត្រូវតាមដាន', npl:'NPL (ហួសកំណត់ធ្ងន់ធ្ងរ)' };
+
+function agingBucket(days){
+  if(days <= 30) return '1-30';
+  if(days <= 60) return '31-60';
+  if(days <= 90) return '61-90';
+  return '90+';
+}
+
+function renderRisk(){
+  const activeLoans = loans.filter(l => !loanTotals(l).closed);
+  const buckets = { '1-30':{count:0, amt:0}, '31-60':{count:0, amt:0}, '61-90':{count:0, amt:0}, '90+':{count:0, amt:0} };
+
+  let totalOutstanding = 0, parAmount = 0, nplAmount = 0;
+  const loanRows = [];
+
+  activeLoans.forEach(loan=>{
+    const t = loanTotals(loan);
+    totalOutstanding += t.outstanding;
+    const maxDays = loanMaxDaysOverdue(loan);
+    const cls = loanRiskClass(maxDays);
+    if(maxDays > 0) parAmount += t.outstanding;
+    if(cls === 'npl') nplAmount += t.outstanding;
+    loanRows.push({ loan, t, maxDays, cls });
+
+    loan.schedule.forEach(inst=>{
+      if(inst.paid < inst.totalDue - 0.005){
+        const d = daysOverdue(inst.dueDate);
+        if(d > 0){
+          const b = agingBucket(d);
+          buckets[b].count++;
+          buckets[b].amt += (inst.totalDue - inst.paid);
+        }
+      }
+    });
+  });
+
+  loanRows.sort((a,b)=> b.maxDays - a.maxDays);
+  const parPct = totalOutstanding>0 ? (parAmount/totalOutstanding*100) : 0;
+  const nplPct = totalOutstanding>0 ? (nplAmount/totalOutstanding*100) : 0;
+
+  const bucketRows = Object.entries(buckets).map(([label, v])=>`
+    <tr>
+      <td class="left">${label} ថ្ងៃ</td>
+      <td class="num">${v.count}</td>
+      <td class="num" style="color:var(--red)">$${fmt(v.amt)}</td>
+    </tr>
+  `).join('');
+
+  const loanTableRows = loanRows.map(({loan, t, maxDays, cls})=>`
+    <tr>
+      <td class="left">${escapeHtml(customerName(loan.customerId))}</td>
+      <td class="num">$${fmt(t.outstanding)}</td>
+      <td class="num">${maxDays > 0 ? maxDays + ' ថ្ងៃ' : '—'}</td>
+      <td><span class="badge ${cls}">${riskLabel[cls]}</span></td>
+      <td><span class="btn btn-ghost btn-sm" data-open-loan="${loan.id}">មើលកម្ចី</span></td>
+    </tr>
+  `).join('');
+
+  $('#content').innerHTML = `
+    <div class="cards">
+      <div class="card"><div class="label">នៅជំពាក់សរុប (កម្ចីសកម្ម)</div><div class="value num">$${fmt(totalOutstanding)}</div></div>
+      <div class="card warn"><div class="label">Portfolio at Risk (PAR)</div><div class="value num">${fmt(parPct)}% <span style="font-size:12px; color:var(--muted)">($${fmt(parAmount)})</span></div></div>
+      <div class="card bad"><div class="label">អត្រា NPL (ហួស 90ថ្ងៃ)</div><div class="value num">${fmt(nplPct)}% <span style="font-size:12px; color:var(--muted)">($${fmt(nplAmount)})</span></div></div>
+      <div class="card accent"><div class="label">កម្ចីមានហានិភ័យ</div><div class="value num">${loanRows.filter(r=>r.maxDays>0).length} / ${activeLoans.length}</div></div>
+    </div>
+
+    <div class="section-title"><span class="dot" style="background:var(--red)"></span> តារាងអាយុកាលបំណុល (Aging Report)</div>
+    <div class="panel">
+      <table><thead><tr><th class="left">អាយុកាលហួសកំណត់</th><th>ចំនួនតំណាក់កាល</th><th>ទឹកប្រាក់ជំពាក់</th></tr></thead>
+      <tbody>${bucketRows}</tbody></table>
+    </div>
+
+    <div class="section-title"><span class="dot" style="background:var(--gold)"></span> ចំណាត់ថ្នាក់ហានិភ័យតាមកម្ចី</div>
+    <div class="panel">
+      ${loanTableRows ? `<table><thead><tr><th class="left">អតិថិជន</th><th>នៅជំពាក់</th><th>ថ្ងៃហួសកំណត់អតិបរមា</th><th>ចំណាត់ថ្នាក់</th><th></th></tr></thead><tbody>${loanTableRows}</tbody></table>` : '<div class="empty">មិនមានកម្ចីសកម្មទេ</div>'}
+    </div>
+  `;
+  bindOpenLoanLinks();
+}
+
+function renderDueList(items){
+  return `<table><thead><tr><th class="left">អតិថិជន</th><th>ចំនួនត្រូវសង</th><th>បានបង់</th><th>ស្ថានភាព</th><th></th></tr></thead><tbody>
+    ${items.map(({loan,inst})=>{
+      const st = installmentStatus(inst);
+      return `<tr>
+        <td class="left">${escapeHtml(customerName(loan.customerId))}</td>
+        <td class="num">$${fmt(inst.totalDue)}</td>
+        <td class="num">$${fmt(inst.paid)}</td>
+        <td><span class="badge ${st}">${statusLabel[st]}</span></td>
+        <td><span class="btn btn-ghost btn-sm" data-open-loan="${loan.id}">មើលកម្ចី</span></td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+}
+function renderPaymentList(items){
+  return `<table><thead><tr><th class="left">អតិថិជន</th><th>ថ្ងៃទូទាត់</th><th>ចំនួន</th><th></th></tr></thead><tbody>
+    ${items.map(({loan,inst,payment})=>`
+      <tr>
+        <td class="left">${escapeHtml(customerName(loan.customerId))}</td>
+        <td class="num">${kDate(payment.date)}</td>
+        <td class="num" style="color:var(--green)">$${fmt(payment.amount)}</td>
+        <td><span class="btn btn-ghost btn-sm" data-open-loan="${loan.id}">មើលកម្ចី</span></td>
+      </tr>
+    `).join('')}
+  </tbody></table>`;
+}
+function bindOpenLoanLinks(){
+  $$('[data-open-loan]').forEach(el=> el.addEventListener('click', ()=> navTo('loanDetail', {loanId: el.dataset.openLoan})));
+}
+
+/* ---------- Settings (lender / ម្ចាស់ប្រាក់ info) ---------- */
+/* ---------- User management (Admin only) ---------- */
+function renderUsers(){
+  const html = `
+    <div class="toolbar">
+      <div style="color:var(--muted); font-size:12.5px;">គ្រប់គ្រងគណនីអ្នកគ្រប់គ្រង និងបុគ្គលិកដែលអាចចូលប្រើប្រព័ន្ធនេះ</div>
+      <button class="btn btn-gold" id="addUserBtn">+ បន្ថែមអ្នកប្រើប្រាស់</button>
+    </div>
+    <div class="panel">
+      ${users.length ? users.map(u=>`
+        <div class="user-row">
+          <div>
+            <b>${escapeHtml(u.username)}</b>
+            <span class="user-role-tag ${u.role}">${u.role==='admin'?'អ្នកគ្រប់គ្រង':'បុគ្គលិក'}</span>
+            <div style="color:var(--muted); font-size:11.5px; margin-top:3px;">បង្កើតនៅ ${u.createdAt ? kDate(u.createdAt) : '—'}</div>
+            ${u.role==='staff' ? `<div style="color:var(--muted); font-size:11px; margin-top:4px;">សិទ្ធិ៖ ${PERMISSION_DEFS.filter(d=>u.permissions && u.permissions[d.key]).map(d=>d.label).join(', ') || 'គ្មានសិទ្ធិបន្ថែម'}</div>` : ''}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <span class="btn btn-ghost btn-sm" data-edit-user="${u.id}">កែប្រែ</span>
+            <span class="btn btn-danger btn-sm" data-del-user="${u.id}">លុប</span>
+          </div>
+        </div>
+      `).join('') : '<div class="empty">មិនទាន់មានអ្នកប្រើប្រាស់ទេ</div>'}
+    </div>
+  `;
+  $('#content').innerHTML = html;
+  $('#addUserBtn').addEventListener('click', ()=> openUserModal());
+  $$('[data-edit-user]').forEach(el=> el.addEventListener('click', ()=> openUserModal(el.dataset.editUser)));
+  $$('[data-del-user]').forEach(el=> el.addEventListener('click', ()=> deleteUser(el.dataset.delUser)));
+}
+
+function permissionCheckboxesHtml(perms){
+  return PERMISSION_DEFS.map(d => `
+    <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:8px; cursor:pointer;">
+      <input type="checkbox" class="permChk" data-perm-key="${d.key}" ${perms[d.key] ? 'checked' : ''}>
+      ${d.label}
+    </label>
+  `).join('');
+}
+
+function openUserModal(editId=null){
+  const editing = editId ? users.find(u=>u.id===editId) : null;
+  const perms = Object.assign(defaultPermissions(), (editing && editing.permissions) || {});
+  const box = $('#modalBox');
+  box.innerHTML = `
+    <div class="modal-head"><h3>${editing ? 'កែប្រែអ្នកប្រើប្រាស់' : 'បន្ថែមអ្នកប្រើប្រាស់ថ្មី'}</h3><button class="modal-close" id="mClose">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>ឈ្មោះអ្នកប្រើ (Username) *</label><input id="fNewUser" ${editing ? 'disabled' : ''} value="${editing ? escapeHtml(editing.username) : ''}" placeholder="ឧ. staff01"></div>
+      <div class="field"><label>លេខសម្ងាត់ (Password) ${editing ? '(ទុកទទេ បើមិនចង់ប្តូរ)' : '*'}</label><input id="fNewPass" placeholder="${editing ? 'ទុកទទេបើមិនប្តូរ' : 'ឧ. 12345'}"></div>
+      <div class="field">
+        <label>តួនាទី</label>
+        <select id="fNewRole">
+          <option value="staff" ${(!editing || editing.role==='staff') ? 'selected' : ''}>បុគ្គលិក</option>
+          <option value="admin" ${(editing && editing.role==='admin') ? 'selected' : ''}>អ្នកគ្រប់គ្រង (Admin)</option>
+        </select>
+      </div>
+      <div id="permBlock" style="margin-top:6px; padding-top:10px; border-top:1px solid var(--line, rgba(0,0,0,.08));">
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">សិទ្ធិសម្រាប់បុគ្គលិក (Admin មានសិទ្ធិគ្រប់យ៉ាងស្រាប់)</div>
+        ${permissionCheckboxesHtml(perms)}
+      </div>
+      <div id="newUserErr" class="login-error"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="mCancel">បោះបង់</button>
+      <button class="btn btn-gold" id="mSave">រក្សាទុក</button>
+    </div>
+  `;
+  showOverlay();
+  const roleSel = $('#fNewRole');
+  const permBlock = $('#permBlock');
+  const syncPermVisibility = ()=>{ permBlock.style.display = roleSel.value === 'admin' ? 'none' : 'block'; };
+  syncPermVisibility();
+  roleSel.addEventListener('change', syncPermVisibility);
+  $('#mClose').addEventListener('click', closeOverlay);
+  $('#mCancel').addEventListener('click', closeOverlay);
+  $('#mSave').addEventListener('click', async ()=>{
+    const username = $('#fNewUser').value.trim();
+    const password = $('#fNewPass').value;
+    const role = $('#fNewRole').value;
+    const errEl = $('#newUserErr');
+    if(!username || (!editing && !password)){ errEl.textContent = 'សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងលេខសម្ងាត់'; return; }
+    const dup = users.find(u=>u.username.toLowerCase()===username.toLowerCase() && (!editing || u.id!==editing.id));
+    if(dup){ errEl.textContent = 'ឈ្មោះអ្នកប្រើនេះមានរួចហើយ'; return; }
+    const newPerms = defaultPermissions();
+    $$('.permChk').forEach(chk => { newPerms[chk.dataset.permKey] = chk.checked; });
+    if(editing){
+      if(editing.role==='admin' && role!=='admin'){
+        const adminCount = users.filter(u=>u.role==='admin').length;
+        if(adminCount<=1){ errEl.textContent = 'មិនអាចប្តូរបានទេ ព្រោះនេះជាអ្នកគ្រប់គ្រងចុងក្រោយ។'; return; }
+      }
+      editing.role = role;
+      editing.permissions = newPerms;
+      if(password) editing.password = password;
+      if(currentUser && currentUser.id===editing.id) currentUser = editing;
+    } else {
+      users.push({ id: uid(), username, password, role, permissions: newPerms, createdAt: todayStr() });
+    }
+    await saveUsers();
+    closeOverlay();
+    toast(editing ? `បានកែប្រែអ្នកប្រើប្រាស់ "${username}"` : `បានបន្ថែមអ្នកប្រើប្រាស់ "${username}"`);
+    renderUsers();
+  });
+}
+
+async function deleteUser(id){
+  const target = users.find(u=>u.id===id);
+  if(!target) return;
+  if(currentUser && target.id === currentUser.id){ alert('អ្នកមិនអាចលុបគណនីខ្លួនឯងបានទេ។'); return; }
+  const adminCount = users.filter(u=>u.role==='admin').length;
+  if(target.role==='admin' && adminCount<=1){ alert('មិនអាចលុបបានទេ ព្រោះនេះជាអ្នកគ្រប់គ្រងចុងក្រោយ។'); return; }
+  if(!confirm(`តើអ្នកចង់លុបអ្នកប្រើប្រាស់ "${target.username}" មែនទេ?`)) return;
+  users = users.filter(u=>u.id!==id);
+  await saveUsers();
+  toast('បានលុបអ្នកប្រើប្រាស់');
+  renderUsers();
+}
+
+function renderSettings(){
+  const canEdit = hasPermission('editSettings');
+  const disabled = canEdit ? '' : 'disabled';
+  $('#content').innerHTML = `
+    <div class="panel" style="max-width:520px; padding:22px;">
+      <div style="font-weight:700; font-size:15px; margin-bottom:4px;">ព័ត៌មានម្ចាស់ប្រាក់ (ភាគី "ក")</div>
+      <div style="color:var(--muted); font-size:12.5px; margin-bottom:16px;">ព័ត៌មាននេះនឹងបង្ហាញនៅលើកិច្ចសន្យាខ្ចីប្រាក់ដែលបង្កើតសម្រាប់អតិថិជននីមួយៗ</div>
+      ${!canEdit ? `<div class="hint" style="margin-bottom:14px;">អ្នកមិនមានសិទ្ធិកែប្រែផ្នែកនេះទេ សូមទាក់ទងអ្នកគ្រប់គ្រង</div>` : ''}
+      <div class="field"><label>ឈ្មោះម្ចាស់ប្រាក់ / ក្រុមហ៊ុន *</label><input id="sName" ${disabled} value="${escapeHtml(lenderInfo.name)}" placeholder="ឧ. លោក/លោកស្រី ... ឬ ឈ្មោះក្រុមហ៊ុន"></div>
+      <div class="field-row">
+        <div class="field"><label>ភេទ</label>
+          <select id="sGender" ${disabled}>
+            <option value="" ${!lenderInfo.gender?'selected':''}>-- ជ្រើសរើស --</option>
+            <option value="ប្រុស" ${lenderInfo.gender==='ប្រុស'?'selected':''}>ប្រុស</option>
+            <option value="ស្រី" ${lenderInfo.gender==='ស្រី'?'selected':''}>ស្រី</option>
+          </select>
+        </div>
+        <div class="field"><label>អាយុ (ឆ្នាំ)</label><input id="sAge" ${disabled} type="number" min="0" step="1" value="${escapeHtml(lenderInfo.age||'')}"></div>
+      </div>
+      <div class="field"><label>លេខអត្តសញ្ញាណប័ណ្ណ / លេខអាជីវកម្ម</label><input id="sId" ${disabled} value="${escapeHtml(lenderInfo.idCard)}"></div>
+      <div class="field"><label>អត្តសញ្ញាណប័ណ្ណចេញថ្ងៃទី</label><input id="sIdIssueDate" ${disabled} type="date" value="${escapeHtml(lenderInfo.idIssueDate||'')}"></div>
+      <div class="field"><label>អាសយដ្ឋាន</label><input id="sAddr" ${disabled} value="${escapeHtml(lenderInfo.address)}"></div>
+      <div class="field"><label>លេខទូរស័ព្ទ</label><input id="sPhone" ${disabled} value="${escapeHtml(lenderInfo.phone)}"></div>
+      ${canEdit ? `<button class="btn btn-gold" id="sSave">រក្សាទុក</button>` : ''}
+    </div>
+
+    ${isAdmin() ? `
+    <div class="panel" style="max-width:520px; padding:22px; margin-top:16px;">
+      <div style="font-weight:700; font-size:15px; margin-bottom:4px;">☁️ បម្រុងទុកទៅ Google Drive</div>
+      <div style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">រក្សាទុកទិន្នន័យទាំងអស់ (អតិថិជន, កម្ចី, អ្នកប្រើប្រាស់, ព័ត៌មានម្ចាស់ប្រាក់) ជា backup ទៅក្នុង Google Drive របស់អ្នក។</div>
+
+      <div class="field">
+        <label>Google OAuth Client ID</label>
+        <input id="gdriveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" value="${escapeHtml(gdriveClientId||'')}">
+      </div>
+      <div class="hint" style="margin-bottom:12px;">
+        ត្រូវការបង្កើតដោយខ្លួនឯងនៅ <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> (OAuth Client ID ប្រភេទ "Web application") ដោយបន្ថែម domain របស់អ្នកនៅក្នុង "Authorized JavaScript origins"។ file:// មិនដំណើរការទេ ត្រូវការ host ជា http/https។
+      </div>
+      <button class="btn btn-ghost btn-sm" id="gdriveSaveClientIdBtn" style="margin-bottom:14px;">រក្សាទុក Client ID</button>
+
+      <div id="gdriveStatus" style="font-size:13px; margin-bottom:12px;">
+        ${gdriveAccessToken ? `✅ បានភ្ជាប់ ${gdriveUserEmail ? '('+escapeHtml(gdriveUserEmail)+')' : ''}` : '⚪ មិនទាន់ភ្ជាប់'}
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-navy btn-sm" id="gdriveConnectBtn">ភ្ជាប់ Google Drive</button>
+        <button class="btn btn-gold btn-sm" id="gdriveUploadBtn" ${gdriveAccessToken?'':'disabled'}>⬆ Sync ឥឡូវនេះ (Upload)</button>
+        <button class="btn btn-ghost btn-sm" id="gdriveDownloadBtn" ${gdriveAccessToken?'':'disabled'}>⬇ ទាញយកពី Drive (Restore)</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:10px;">ចំណាំ៖ "ទាញយកពី Drive" នឹងសរសេរជាន់ពីលើទិន្នន័យបច្ចុប្បន្នក្នុង browser នេះ។</div>
+    </div>
+    ` : ''}
+  `;
+  const saveBtn = $('#sSave');
+  if(saveBtn){
+    saveBtn.addEventListener('click', async ()=>{
+      const name = $('#sName').value.trim();
+      if(!name){ toast('សូមបញ្ចូលឈ្មោះម្ចាស់ប្រាក់'); return; }
+      lenderInfo = { name, idCard: $('#sId').value.trim(), address: $('#sAddr').value.trim(), phone: $('#sPhone').value.trim(), gender: $('#sGender').value, age: $('#sAge').value.trim(), idIssueDate: $('#sIdIssueDate').value };
+      await saveLenderInfo();
+      toast('បានរក្សាទុកព័ត៌មានម្ចាស់ប្រាក់');
+    });
+  }
+
+  const gIdBtn = $('#gdriveSaveClientIdBtn');
+  if(gIdBtn){
+    gIdBtn.addEventListener('click', ()=>{
+      gdriveClientId = $('#gdriveClientId').value.trim();
+      localStorage.setItem('gdrive_client_id', gdriveClientId);
+      initGDriveTokenClient();
+      toast('បានរក្សាទុក Client ID');
+    });
+  }
+  const gConnectBtn = $('#gdriveConnectBtn');
+  if(gConnectBtn) gConnectBtn.addEventListener('click', connectGDrive);
+  const gUploadBtn = $('#gdriveUploadBtn');
+  if(gUploadBtn) gUploadBtn.addEventListener('click', uploadBackupToDrive);
+  const gDownloadBtn = $('#gdriveDownloadBtn');
+  if(gDownloadBtn) gDownloadBtn.addEventListener('click', ()=>{
+    if(confirm('ការនេះនឹងសរសេរជាន់ពីលើទិន្នន័យបច្ចុប្បន្នទាំងអស់ក្នុង browser នេះ។ តើអ្នកប្រាកដទេ?')){
+      restoreBackupFromDrive();
+    }
+  });
+}
+
+/* ---------- Google Drive backup ---------- */
+let gdriveClientId = localStorage.getItem('gdrive_client_id') || '';
+let gdriveTokenClient = null;
+let gdriveAccessToken = null;
+let gdriveUserEmail = '';
+let gdriveFileId = null;
+const GDRIVE_FILE_NAME = 'loan_system_backup.json';
+
+function initGDriveTokenClient(){
+  if(!gdriveClientId || typeof google === 'undefined' || !google.accounts) return;
+  gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: gdriveClientId,
+    scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email',
+    callback: async (resp)=>{
+      if(resp.error){ toast('ការភ្ជាប់ Google បរាជ័យ: ' + resp.error); return; }
+      gdriveAccessToken = resp.access_token;
+      try{
+        const info = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', { headers:{ Authorization: 'Bearer '+gdriveAccessToken } }).then(r=>r.json());
+        gdriveUserEmail = info.email || '';
+      }catch(e){ gdriveUserEmail = ''; }
+      toast('បានភ្ជាប់ Google Drive ជោគជ័យ');
+      if(currentView==='settings') renderSettings();
+    }
+  });
+}
+function connectGDrive(){
+  gdriveClientId = $('#gdriveClientId') ? $('#gdriveClientId').value.trim() : gdriveClientId;
+  if(!gdriveClientId){ toast('សូមបញ្ចូល Google OAuth Client ID ជាមុនសិន'); return; }
+  localStorage.setItem('gdrive_client_id', gdriveClientId);
+  if(typeof google === 'undefined' || !google.accounts){ toast('Google library មិនទាន់ផ្ទុករួច សូមព្យាយាមម្តងទៀត'); return; }
+  if(!gdriveTokenClient) initGDriveTokenClient();
+  gdriveTokenClient.requestAccessToken({ prompt: gdriveAccessToken ? '' : 'consent' });
+}
+function buildBackupPayload(){
+  return JSON.stringify({ exportedAt: new Date().toISOString(), lenderInfo, customers, loans, users }, null, 2);
+}
+async function findGDriveFile(){
+  const q = encodeURIComponent(`name='${GDRIVE_FILE_NAME}' and trashed=false`);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,name)`, {
+    headers: { Authorization: 'Bearer '+gdriveAccessToken }
+  });
+  if(res.status===401){ gdriveAccessToken=null; throw new Error('AUTH_EXPIRED'); }
+  const data = await res.json();
+  return (data.files && data.files[0]) ? data.files[0].id : null;
+}
+async function uploadBackupToDrive(){
+  if(!gdriveAccessToken){ toast('សូមភ្ជាប់ Google Drive ជាមុនសិន'); return; }
+  try{
+    if(!gdriveFileId) gdriveFileId = await findGDriveFile();
+    const content = buildBackupPayload();
+    let res;
+    if(gdriveFileId){
+      res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${gdriveFileId}?uploadType=media`, {
+        method:'PATCH',
+        headers:{ Authorization:'Bearer '+gdriveAccessToken, 'Content-Type':'application/json' },
+        body: content
+      });
+    } else {
+      const boundary = '-------314159265358979323846';
+      const metadata = { name: GDRIVE_FILE_NAME, mimeType:'application/json' };
+      const body =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
+      res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+        method:'POST',
+        headers:{ Authorization:'Bearer '+gdriveAccessToken, 'Content-Type':`multipart/related; boundary=${boundary}` },
+        body
+      });
+      const created = await res.json();
+      gdriveFileId = created.id;
+    }
+    if(!res.ok) throw new Error('UPLOAD_FAILED');
+    toast('បាន Sync ទិន្នន័យទៅ Google Drive ជោគជ័យ');
+  }catch(e){
+    if(e.message==='AUTH_EXPIRED'){ toast('សម័យចូលប្រើ Google ផុតកំណត់ សូមចុច "ភ្ជាប់ Google Drive" ម្តងទៀត'); }
+    else{ toast('Sync បរាជ័យ: ' + e.message); }
+  }
+}
+async function restoreBackupFromDrive(){
+  if(!gdriveAccessToken){ toast('សូមភ្ជាប់ Google Drive ជាមុនសិន'); return; }
+  try{
+    if(!gdriveFileId) gdriveFileId = await findGDriveFile();
+    if(!gdriveFileId){ toast('រកមិនឃើញ backup ក្នុង Google Drive ទេ'); return; }
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${gdriveFileId}?alt=media`, {
+      headers:{ Authorization:'Bearer '+gdriveAccessToken }
+    });
+    if(res.status===401){ gdriveAccessToken=null; toast('សម័យចូលប្រើ Google ផុតកំណត់ សូមភ្ជាប់ម្តងទៀត'); return; }
+    const data = await res.json();
+    lenderInfo = data.lenderInfo || lenderInfo;
+    customers = data.customers || customers;
+    loans = data.loans || loans;
+    users = data.users || users;
+    await saveLenderInfo(); await saveCustomers(); await saveLoans(); await saveUsers();
+    toast('បានទាញយកទិន្នន័យពី Google Drive ដោយជោគជ័យ');
+    render();
+  }catch(e){
+    toast('ទាញយកបរាជ័យ: ' + e.message);
+  }
+}
+
+/* ---------- Contract generation ---------- */
+function interestBasisText(type){
+  if(type==='flat') return 'ការប្រាក់ថេរលើប្រាក់ដើមដើម';
+  if(type==='emi') return 'ចំនួនត្រូវសងស្មើគ្នារាល់ខែ (EMI)';
+  if(type==='interest_only') return 'បង់ការប្រាក់រៀងរាល់ខែ ប្រាក់ដើមទាំងអស់បង់នៅខែចុងក្រោយ';
+  return 'ការប្រាក់គិតលើសមតុល្យប្រាក់ដើមនៅសល់ (Declining Balance)';
+}
+
+function renderContract(loanId){
+  const loan = loans.find(l=>l.id===loanId);
+  if(!loan){ navTo('loans'); return; }
+  const cust = customers.find(c=>c.id===loan.customerId) || {};
+  const lastDue = loan.schedule[loan.schedule.length-1];
+  const lenderReady = !!lenderInfo.name;
+
+  if(!lenderReady){
+    $('#content').innerHTML = `
+      <span class="back-link" id="backLink">← ត្រឡប់ក្រោយ</span>
+      <div class="panel empty">សូមបំពេញព័ត៌មានម្ចាស់ប្រាក់ (ភាគី "ក") នៅក្នុងទំព័រ "ការកំណត់" ជាមុនសិន មុននឹងបង្កើតកិច្ចសន្យាបាន។
+        <div style="margin-top:14px;"><button class="btn btn-gold" id="goSettings">ទៅកាន់ការកំណត់</button></div>
+      </div>
+    `;
+    $('#backLink').addEventListener('click', ()=> navTo('loanDetail', {loanId}));
+    $('#goSettings').addEventListener('click', ()=> navTo('settings'));
+    return;
+  }
+
+  const sd = new Date(loan.startDate+'T00:00:00');
+  const ed = new Date(lastDue.dueDate+'T00:00:00');
+  const blank = '______________________';
+  const shortBlank = '..........';
+
+  // Collateral / pledged items (falls back to the single collateral fields if no itemized list exists)
+  const landItems = (loan.landItems && loan.landItems.length) ? loan.landItems : [
+    { type: loan.collateralType || '', desc: loan.collateralDesc || '', value: loan.collateralValue || '', condition: loan.collateralCondition || '',
+      issueDate: loan.landIssueDate || '', groupVillage: loan.landGroupVillage || '', titleNo: loan.landTitleNo || '', district: loan.landDistrict || '', province: loan.landProvince || '' }
+  ];
+  const rowCount = Math.max(1, landItems.length);
+  const landRows = Array.from({length: rowCount}, (_,i)=>i).map(i=>{
+    const it = landItems[i] || {type:'', desc:'', value:'', condition:''};
+    let detail;
+    if(!it.desc){
+      detail = shortBlank;
+    } else if(it.type === 'land' || !it.type){
+      const idt = it.issueDate ? new Date(it.issueDate+'T00:00:00') : null;
+      detail = `
+          បណ្ណសម្គាល់សិទ្ធិកាន់កាប់អចលនទ្រព្យ៖ ${escapeHtml(it.desc)}<br>
+          ចេញថ្ងៃទី${idt ? idt.getDate() : shortBlank} ខែ${idt ? (idt.getMonth()+1) : shortBlank} ឆ្នាំ${idt ? idt.getFullYear() : shortBlank} (ក្រុម/ភូមិ${it.groupVillage ? escapeHtml(it.groupVillage) : shortBlank} ប័ណ្ណ/សម្គាល់${it.titleNo ? escapeHtml(it.titleNo) : shortBlank})<br>
+          ស្រុក/ខណ្ឌ${it.district ? escapeHtml(it.district) : shortBlank} ខេត្ត/ក្រុង${it.province ? escapeHtml(it.province) : shortBlank} ។`;
+    } else {
+      detail = `
+          ប្រភេទទ្រព្យបញ្ចាំ៖ ${escapeHtml(it.desc)}<br>
+          ${it.condition ? 'ស្ថានភាព៖ ' + escapeHtml(it.condition) + '<br>' : ''}
+          ព័ត៌មានលម្អិត/លេខសម្គាល់៖ ${shortBlank} ។`;
+    }
+    return `
+      <tr>
+        <td style="border:1px solid var(--ink); padding:6px; text-align:center; white-space:normal;">${i+1}</td>
+        <td style="border:1px solid var(--ink); padding:6px; text-align:left; white-space:normal;">${detail}</td>
+        <td style="border:1px solid var(--ink); padding:6px; text-align:right; white-space:normal;">${it.value ? '$'+fmt(it.value) : ''}</td>
+        <td style="border:1px solid var(--ink); padding:6px; white-space:normal;"></td>
+      </tr>`;
+  }).join('');
+
+  $('#content').innerHTML = `
+    <span class="back-link no-print" id="backLink">← ត្រឡប់ទៅកម្ចី</span>
+    <div style="text-align:left; margin-bottom:14px;" class="no-print">
+      <button class="btn btn-navy" id="printContractBtn">🖨 បោះពុម្ព / រក្សាទុកជា PDF</button>
+    </div>
+
+    <div class="panel contract-panel" style="max-width:760px; margin:0 auto; padding:40px 48px; line-height:1.9; font-family:'Battambang', 'Khmer OS Battambang', serif; font-size:14px;">
+      <div style="text-align:center; font-size:14px; font-weight:400; margin-bottom:2px; font-family:'Moul', serif;">ព្រះរាជាណាចក្រកម្ពុជា</div>
+      <div style="text-align:center; font-size:12px; font-weight:400; margin-bottom:22px; font-family:'Moul', serif;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+
+      <div style="text-align:center; font-size:18px; font-weight:700; margin-bottom:30px; text-decoration:underline;">កិច្ចសន្យាខ្ចីប្រាក់ធានាដោយបញ្ចាំដីធ្លី</div>
+
+      <p style="text-indent:28px;">
+        ខ្ញុំបាទ/នាងខ្ញុំ ឈ្មោះ៖ <b>${escapeHtml(lenderInfo.name)}</b> អាយុ ${escapeHtml(String(lenderInfo.age||shortBlank))} ឆ្នាំ
+        កាន់អត្តសញ្ញាណប័ណ្ណខ្មែរលេខ៖ ${escapeHtml(lenderInfo.idCard||shortBlank)}
+        ចេញថ្ងៃ${lenderInfo.idIssueDate ? kDate(lenderInfo.idIssueDate) : shortBlank}
+        មានទីលំនៅ៖ ${escapeHtml(lenderInfo.address||shortBlank)}
+        លេខទូរស័ព្ទ៖ ${escapeHtml(lenderInfo.phone||shortBlank)}
+        ហៅកាត់ថា <b>ភាគី "ក" ជាម្ចាស់ប្រាក់</b> ។
+      </p>
+
+      <p style="text-align:center; font-family:'Moul', serif;">និង</p>
+
+      <p style="text-indent:28px;">
+        ខ្ញុំបាទ/នាងខ្ញុំ ឈ្មោះ៖ <b>${escapeHtml(cust.name||shortBlank)}</b> ភេទ ${escapeHtml(cust.gender||shortBlank)} អាយុ ${escapeHtml(String(cust.age||shortBlank))} ឆ្នាំ
+        កាន់អត្តសញ្ញាណប័ណ្ណខ្មែរលេខ៖ ${escapeHtml(cust.idCard||shortBlank)}
+        ចេញថ្ងៃ${cust.idIssueDate ? kDate(cust.idIssueDate) : shortBlank}
+        មានទីលំនៅ៖ ${escapeHtml(cust.address||shortBlank)}
+        លេខទូរស័ព្ទ៖ ${escapeHtml(cust.phone||shortBlank)}
+        ហៅកាត់ថា <b>ភាគី "ខ" ជាអ្នកខ្ចីប្រាក់</b> ។
+      </p>
+
+      <p style="font-weight:700; text-align:center; margin:20px 0;">ភាគី "ក" និងភាគី "ខ" បានព្រមព្រៀងគ្នាតាមលក្ខខណ្ឌដូចខាងក្រោម៖</p>
+
+      <p style="text-align:left; text-indent:28px;"><b>ប្រការ១៖</b> ភាគី "ក" យល់ព្រមឲ្យភាគី "ខ" ខ្ចីប្រាក់ចំនួន <b>$${fmt(loan.principal)}</b> (ជាអក្សរ៖ <b>${amountToKhmerWords(loan.principal)}</b>)។ ភាគី "ខ" បានទទួលចំនួនទឹកប្រាក់នេះដោយពេញចិត្ត ត្រឹមត្រូវ និងគ្រប់ចំនួន នៅចំពោះមុខសាក្សី ក្នុងពេលចុះហត្ថលេខាលើកិច្ចសន្យានេះ ។</p>
+
+      <p style="text-align:left; text-indent:28px;"><b>ប្រការ២៖</b> ភាគី "ខ" យល់ព្រមបង់ការប្រាក់ជូនភាគី "ក" ក្នុងអត្រា <b>${loan.rate}%</b> ក្នុងមួយខែ (ជាអក្សរ៖ <b>${rateToKhmerWords(loan.rate)}</b>) ដែលកិច្ចសន្យានេះ គិតចាប់ពីថ្ងៃទី <b>${sd.getDate()}</b> ខែ <b>${sd.getMonth()+1}</b> ឆ្នាំ <b>${sd.getFullYear()}</b> រហូតដល់ថ្ងៃទី <b>${ed.getDate()}</b> ខែ <b>${ed.getMonth()+1}</b> ឆ្នាំ <b>${ed.getFullYear()}</b> ជាកាលកំណត់ទូទាត់ (សរុប <b>${loan.term} ខែ</b>) ។</p>
+
+      <p style="text-align:left; text-indent:28px;"><b>ប្រការ៣៖</b> ភាគី "ខ" យល់ព្រមបង់ការប្រាក់ជូនភាគី "ក" ត្រូវថ្ងៃទី <b>${sd.getDate()}</b> នៃខែនីមួយៗ ។ ដើម្បីធានាការទូទាត់ត្រឹមត្រូវតាមកិច្ចសន្យានេះ ភាគី "ខ" យល់ព្រមយកអចលនទ្រព្យ (ដីធ្លី) ជាកម្មសិទ្ធិស្របច្បាប់របស់ខ្លួន មកបញ្ចាំធានាជាមួយភាគី "ក" ដូចមានរាយបញ្ជីលម្អិតខាងក្រោម ។</p>
+
+      <p style="text-align:left; text-indent:28px;"><b>ប្រការ៤៖</b> យោងកិច្ចសន្យានេះ ដើម្បីធានាដល់ការបំពេញកាតព្វកិច្ចរវាងភាគី "ខ" បានដាក់អចលនទ្រព្យធានាមានដូចជា៖</p>
+
+      <table class="contract-collateral-table" style="width:100%; border-collapse:collapse; margin:10px 0 18px; font-size:12.5px;">
+        <thead>
+          <tr>
+            <th style="border:1px solid var(--ink); padding:6px; width:8%; background:transparent; color:var(--ink); text-align:center; white-space:normal; font-weight:700;">ល.រ</th>
+            <th style="border:1px solid var(--ink); padding:6px; background:transparent; color:var(--ink); text-align:center; white-space:normal; font-weight:700;">រាយបញ្ជីទ្រព្យសម្បត្តិដីធ្លីជាកម្មវត្ថុបញ្ចាំ</th>
+            <th style="border:1px solid var(--ink); padding:6px; width:16%; background:transparent; color:var(--ink); text-align:center; white-space:normal; font-weight:700;">ចំនួនច្បាប់</th>
+            <th style="border:1px solid var(--ink); padding:6px; width:8%; background:transparent; color:var(--ink); text-align:center; white-space:normal; font-weight:700;">ផ្សេងៗ</th>
+          </tr>
+        </thead>
+        <tbody style="vertical-align:top;">
+          ${landRows}
+        </tbody>
+      </table>
+
+      <p style="font-size:12.5px;">ភាគី "ខ" អះអាងថា ទ្រព្យបញ្ចាំខាងលើនេះជាកម្មសិទ្ធិស្របច្បាប់ផ្ទាល់ខ្លួន ព្រមទាំងស្របច្បាប់ខ្ចីទំហំ ០១ ច្បាប់ ស្មើគ្នា ដោយភាគី "ក" និងភាគី "ខ" ភាគីនីមួយៗរក្សាទុកចំនួន ០១ ច្បាប់ ម្នាក់មេធាវី ០១ ច្បាប់ ។</p>
+
+      <p style="text-align:left; text-indent:28px;"><b>ប្រការ៥៖</b> កិច្ចសន្យានេះធ្វើឡើងជាភាសាខ្មែរចំនួន ០៣ ច្បាប់ ដែលមានតម្លៃស្មើគ្នា ដោយភាគី "ក" និងភាគី "ខ" ភាគីនីមួយៗរក្សាទុកចំនួន ០១ ច្បាប់ និងម្នាក់មេធាវី ០១ ច្បាប់ ។</p>
+
+      <p style="text-align:left; text-indent:28px;"><b>ប្រការ៦៖</b> កិច្ចសន្យានេះធ្វើឡើងរវាងភាគី "ក" និងភាគី "ខ" ដោយស្ម័គ្រចិត្តគ្នា ដោយគ្មានការបង្ខិតបង្ខំពីភាគីណាមួយឡើយ ហើយកិច្ចសន្យានេះមានសុពលភាពជាធរមានចាប់ពីថ្ងៃចុះហត្ថលេខានេះតទៅ ។</p>
+
+      <div style="text-align:center; margin-top:24px;">ធ្វើនៅ${shortBlank} ថ្ងៃទី${shortBlank} ខែ${shortBlank} ឆ្នាំ${shortBlank}</div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:26px; flex-wrap:wrap; gap:10px;">
+        <div style="text-align:center; width:23%; font-weight:700;">ភាគី "ក"
+          <div style="margin-top:60px; border-top:1px solid var(--ink); padding-top:6px; font-size:11px; font-weight:400;">ឈ្មោះ៖ ${escapeHtml(lenderInfo.name||'______________')}</div>
+        </div>
+        <div style="text-align:center; width:23%; font-weight:700;">សាក្សីភាគី "ក"
+          <div style="margin-top:60px; border-top:1px solid var(--ink); padding-top:6px; font-size:11px; font-weight:400;">ឈ្មោះ៖ ______________</div>
+        </div>
+        <div style="text-align:center; width:23%; font-weight:700;">សាក្សីភាគី "ខ"
+          <div style="margin-top:60px; border-top:1px solid var(--ink); padding-top:6px; font-size:11px; font-weight:400;">ឈ្មោះ៖ ______________</div>
+        </div>
+        <div style="text-align:center; width:23%; font-weight:700;">ភាគី "ខ"
+          <div style="margin-top:60px; border-top:1px solid var(--ink); padding-top:6px; font-size:11px; font-weight:400;">ឈ្មោះ៖ ${escapeHtml(cust.name||'______________')}</div>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:30px; font-size:12.5px;">
+        បានឃើញ និង បញ្ជាក់ថា<br>
+        ភាគីទាំងពីរបានយល់ព្រមស្របច្បាប់ ចំពោះមុខមេធាវី ព្រមទាំងបានចុះហត្ថលេខាភ្ជាប់មកជាមួយ ។<br>
+        ធ្វើនៅ${shortBlank} ថ្ងៃទី${shortBlank} ខែ${shortBlank} ឆ្នាំ${shortBlank}
+      </div>
+      <div style="text-align:center; margin-top:40px; font-weight:700;">
+        មេធាវី
+        <div style="margin-top:60px; border-top:1px solid var(--ink); padding-top:6px; font-size:11px; font-weight:400; max-width:220px; margin-left:auto; margin-right:auto;">ឈ្មោះ៖ ______________</div>
+      </div>
+    </div>
+
+    <div class="panel no-print" style="max-width:760px; margin:16px auto 0; padding:14px 20px; font-size:12px; color:var(--muted);">
+      ចំណាំ៖ គំរូនេះកែសម្រួលតាមឯកសារ "កិច្ចសន្យាខ្ចីប្រាក់ធានាដោយបញ្ចាំដីធ្លី" ដែលអ្នកបានផ្តល់ជាមុន។ ចំណុចមួយចំនួន (ព័ត៌មានលម្អិតបណ្ណសម្គាល់ដីធ្លី, ឈ្មោះសាក្សី, ឈ្មោះមេធាវី) ត្រូវបំពេញដោយដៃមុននឹងចុះហត្ថលេខា។ ប្រសិនបើអ្នកចង់ឲ្យខ្ញុំកែពាក្យខ្លះឲ្យត្រូវនឹងច្បាប់ដើម ១០០% សូមប្រាប់ខ្ញុំ។
+    </div>
+  `;
+  $('#backLink').addEventListener('click', ()=> navTo('loanDetail', {loanId}));
+  $('#printContractBtn').addEventListener('click', ()=> window.print());
+}
+
+/* ---------- Dashboard ---------- */
+/* ---------- Reminders (auto due-date alerts) ---------- */
+const REMINDER_DUE_SOON_DAYS = 3;
+let reminderDismissed = false;
+
+function getReminderItems(){
+  const overdue = [], dueSoon = [];
+  loans.forEach(loan=>{
+    loan.schedule.forEach(inst=>{
+      if(inst.paid >= inst.totalDue - 0.005) return;
+      const st = installmentStatus(inst);
+      if(st === 'overdue') overdue.push({loan, inst});
+      else if(st === 'due-soon'){
+        const daysAway = Math.round((new Date(inst.dueDate) - new Date(todayStr())) / 86400000);
+        if(daysAway <= REMINDER_DUE_SOON_DAYS) dueSoon.push({loan, inst});
+      }
+    });
+  });
+  overdue.sort((a,b)=> a.inst.dueDate.localeCompare(b.inst.dueDate));
+  dueSoon.sort((a,b)=> a.inst.dueDate.localeCompare(b.inst.dueDate));
+  return { overdue, dueSoon };
+}
+
+function checkReminders(showPopup){
+  const banner = $('#reminderBanner');
+  if(!banner) return;
+  const { overdue, dueSoon } = getReminderItems();
+  const total = overdue.length + dueSoon.length;
+
+  if(total === 0 || reminderDismissed){
+    banner.style.display = 'none';
+    banner.innerHTML = '';
+  } else {
+    const chips = [
+      ...overdue.slice(0,10).map(({loan,inst})=>
+        `<span class="reminder-chip">${escapeHtml(customerName(loan.customerId))}<span class="sub">ហួសកំណត់ ${Math.abs(daysOverdue(inst.dueDate))} ថ្ងៃ</span></span>`),
+      ...dueSoon.slice(0,10).map(({loan,inst})=>
+        `<span class="reminder-chip">${escapeHtml(customerName(loan.customerId))}<span class="sub">ជិតដល់កំណត់</span></span>`)
+    ].join('');
+    banner.innerHTML = `
+      <div class="reminder-banner-head">
+        <b>⚠ មានតំណាក់កាល ${total} ដែលហួស ឬជិតដល់កំណត់សង</b>
+        <button class="reminder-close" id="reminderCloseBtn">✕</button>
+      </div>
+      <div class="reminder-chip-list">${chips}</div>
+    `;
+    banner.style.display = 'block';
+    $('#reminderCloseBtn').addEventListener('click', ()=>{
+      reminderDismissed = true;
+      banner.style.display = 'none';
+    });
+  }
+
+  if(showPopup && total > 0){
+    const lines = [
+      ...overdue.slice(0,15).map(({loan,inst})=> `• ${customerName(loan.customerId)} — ហួសកំណត់ ${Math.abs(daysOverdue(inst.dueDate))} ថ្ងៃ ($${fmt(inst.totalDue-inst.paid)})`),
+      ...dueSoon.slice(0,15).map(({loan,inst})=> `• ${customerName(loan.customerId)} — ជិតដល់កំណត់ ${kDate(inst.dueDate)} ($${fmt(inst.totalDue-inst.paid)})`)
+    ].join('\n');
+    alert(`ការជូនដំណឹង៖ មានតំណាក់កាលបង់ប្រាក់ត្រូវយកចិត្តទុកដាក់!\n\n${lines}`);
+  }
+}
+
+function renderDashboard(){
+  const activeLoans = loans.filter(l => !loanTotals(l).closed);
+  let totalOutstanding=0, overdueAmt=0, overdueLoans=0;
+  const dueSoonList = [];
+  const overdueList = [];
+
+  loans.forEach(loan=>{
+    const t = loanTotals(loan);
+    if(!t.closed){
+      totalOutstanding += t.outstanding;
+      if(t.overdueCount>0){ overdueAmt += t.overdueAmt; overdueLoans++; }
+    }
+    loan.schedule.forEach(inst=>{
+      const st = installmentStatus(inst);
+      if(st==='overdue') overdueList.push({loan, inst});
+      if(st==='due-soon') dueSoonList.push({loan, inst});
+    });
+  });
+
+  overdueList.sort((a,b)=> a.inst.dueDate.localeCompare(b.inst.dueDate));
+  dueSoonList.sort((a,b)=> a.inst.dueDate.localeCompare(b.inst.dueDate));
+
+  const html = `
+    <div class="cards">
+      <div class="card accent">
+        <div class="label">កម្ចីកំពុងដំណើរការ</div>
+        <div class="value num">${activeLoans.length}</div>
+      </div>
+      <div class="card good">
+        <div class="label">ទឹកប្រាក់នៅជំពាក់សរុប</div>
+        <div class="value num">$${fmt(totalOutstanding)}</div>
+      </div>
+      <div class="card bad">
+        <div class="label">ហួសកំណត់សង (${overdueLoans} កម្ចី)</div>
+        <div class="value num">$${fmt(overdueAmt)}</div>
+      </div>
+      <div class="card warn">
+        <div class="label">ជិតដល់កំណត់ក្នុង ៧ថ្ងៃ</div>
+        <div class="value num">${dueSoonList.length}</div>
+      </div>
+    </div>
+
+    ${periodControlHtml()}
+
+    <div class="section-title"><span class="dot" style="background:var(--red)"></span> ត្រូវរំលឹក — ហួសកំណត់សង</div>
+    <div class="panel">
+      ${overdueList.length ? renderReminderTable(overdueList, 'overdue') : '<div class="empty">មិនមានការសងហួសកំណត់ទេ</div>'}
+    </div>
+
+    <div class="section-title"><span class="dot" style="background:var(--amber)"></span> ជិតដល់កំណត់ (៧ថ្ងៃខាងមុខ)</div>
+    <div class="panel">
+      ${dueSoonList.length ? renderReminderTable(dueSoonList, 'due-soon') : '<div class="empty">មិនមានកាលបរិច្ឆេទជិតដល់ក្នុងសប្តាហ៍នេះទេ</div>'}
+    </div>
+  `;
+  $('#content').innerHTML = html;
+  $('#todayLabel').textContent = 'ថ្ងៃនេះ ' + kDate(todayStr());
+  $('#periodStats').innerHTML = periodStatsHtml(dashPeriodType, dashPeriodValue);
+  bindPeriodControlEvents();
+
+  $$('[data-open-loan]').forEach(el=> el.addEventListener('click', ()=> navTo('loanDetail', {loanId: el.dataset.openLoan})));
+}
+
+function renderReminderTable(list, kind){
+  return `<table><thead><tr>
+    <th>អតិថិជន</th><th>ដល់កំណត់</th><th>ចំនួនត្រូវសង</th><th>លេខតំណាក់កាល</th><th></th>
+  </tr></thead><tbody>
+  ${list.slice(0,12).map(({loan,inst})=>`
+    <tr>
+      <td class="left">${customerName(loan.customerId)}</td>
+      <td class="num">${kDate(inst.dueDate)}</td>
+      <td class="num">$${fmt(inst.totalDue - inst.paid)}</td>
+      <td class="num">${inst.idx} / ${loan.term}</td>
+      <td><span class="btn btn-ghost btn-sm" data-open-loan="${loan.id}">មើលកម្ចី</span></td>
+    </tr>
+  `).join('')}
+  </tbody></table>`;
+}
+
+/* ---------- Customers ---------- */
+function renderCustomers(){
+  const html = `
+    <div class="toolbar">
+      <input class="search" id="custSearch" placeholder="ស្វែងរកអតិថិជន...">
+      <button class="btn btn-gold" id="addCustBtn">+ បន្ថែមអតិថិជនថ្មី</button>
+    </div>
+    <div class="panel">
+      ${customers.length ? renderCustomerTable(customers) : '<div class="empty">មិនទាន់មានអតិថិជនទេ។ ចុច "បន្ថែមអតិថិជនថ្មី" ដើម្បីចាប់ផ្តើម។</div>'}
+    </div>
+  `;
+  $('#content').innerHTML = html;
+  $('#addCustBtn').addEventListener('click', ()=> openCustomerModal());
+  $('#custSearch').addEventListener('input', e=>{
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = customers.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').includes(q));
+    $('.panel').innerHTML = filtered.length ? renderCustomerTable(filtered) : '<div class="empty">រកមិនឃើញអតិថិជនទេ</div>';
+    bindCustomerRowEvents();
+  });
+  bindCustomerRowEvents();
+}
+
+function renderCustomerTable(list){
+  return `<table><thead><tr>
+    <th class="left">ឈ្មោះ</th><th>លេខទូរស័ព្ទ</th><th>អាសយដ្ឋាន</th><th>ចំនួនកម្ចី</th><th></th>
+  </tr></thead><tbody>
+  ${list.map(c=>{
+    const loanCount = loans.filter(l=>l.customerId===c.id).length;
+    return `<tr>
+      <td class="left">${escapeHtml(c.name)}</td>
+      <td class="num">${escapeHtml(c.phone||'—')}</td>
+      <td class="left">${escapeHtml(c.address||'—')}</td>
+      <td class="num">${loanCount}</td>
+      <td>
+        <span class="btn btn-ghost btn-sm" data-edit-cust="${c.id}">កែប្រែ</span>
+        ${hasPermission('deleteCustomer') ? `<span class="btn btn-danger btn-sm" data-del-cust="${c.id}">លុប</span>` : ''}
+      </td>
+    </tr>`;
+  }).join('')}
+  </tbody></table>`;
+}
+
+function bindCustomerRowEvents(){
+  $$('[data-edit-cust]').forEach(el => el.addEventListener('click', ()=> openCustomerModal(el.dataset.editCust)));
+  $$('[data-del-cust]').forEach(el => el.addEventListener('click', async ()=>{
+    if(!hasPermission('deleteCustomer')){ toast('អ្នកមិនមានសិទ្ធិលុបទេ'); return; }
+    const id = el.dataset.delCust;
+    if(loans.some(l=>l.customerId===id)){ toast('មិនអាចលុបបានទេ៖ អតិថិជននេះមានកម្ចី'); return; }
+    if(!confirm('តើអ្នកប្រាកដថាចង់លុបអតិថិជននេះមែនទេ?')) return;
+    customers = customers.filter(c=>c.id!==id);
+    await saveCustomers();
+    toast('បានលុបអតិថិជន');
+    renderCustomers();
+  }));
+}
+
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function openCustomerModal(id=null){
+  const editing = id ? customers.find(c=>c.id===id) : null;
+  const box = $('#modalBox');
+  box.innerHTML = `
+    <div class="modal-head"><h3>${editing?'កែប្រែអតិថិជន':'អតិថិជនថ្មី'}</h3><button class="modal-close" id="mClose">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>ឈ្មោះពេញ *</label><input id="fName" value="${editing?escapeHtml(editing.name):''}" placeholder="ឧ. សុខ សុភា"></div>
+      <div class="field-row">
+        <div class="field"><label>ភេទ</label>
+          <select id="fGender">
+            <option value="" ${!(editing&&editing.gender)?'selected':''}>-- ជ្រើសរើស --</option>
+            <option value="ប្រុស" ${editing&&editing.gender==='ប្រុស'?'selected':''}>ប្រុស</option>
+            <option value="ស្រី" ${editing&&editing.gender==='ស្រី'?'selected':''}>ស្រី</option>
+          </select>
+        </div>
+        <div class="field"><label>អាយុ (ឆ្នាំ)</label><input id="fAge" type="number" min="0" step="1" value="${editing?escapeHtml(editing.age||''):''}"></div>
+      </div>
+      <div class="field"><label>លេខទូរស័ព្ទ</label><input id="fPhone" value="${editing?escapeHtml(editing.phone||''):''}" placeholder="ឧ. 012 345 678"></div>
+      <div class="field"><label>អាសយដ្ឋាន</label><input id="fAddr" value="${editing?escapeHtml(editing.address||''):''}" placeholder="ភូមិ ឃុំ/សង្កាត់ ស្រុក/ខណ្ឌ"></div>
+      <div class="field"><label>លេខអត្តសញ្ញាណប័ណ្ណ</label><input id="fId" value="${editing?escapeHtml(editing.idCard||''):''}" placeholder="ស្រេចចិត្ត"></div>
+      <div class="field"><label>អត្តសញ្ញាណប័ណ្ណចេញថ្ងៃទី</label><input id="fIdIssueDate" type="date" value="${editing?escapeHtml(editing.idIssueDate||''):''}"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="mCancel">បោះបង់</button>
+      <button class="btn btn-gold" id="mSave">${editing?'រក្សាទុកការកែប្រែ':'បន្ថែមអតិថិជន'}</button>
+    </div>
+  `;
+  showOverlay();
+  $('#mClose').addEventListener('click', closeOverlay);
+  $('#mCancel').addEventListener('click', closeOverlay);
+  $('#mSave').addEventListener('click', async ()=>{
+    const name = $('#fName').value.trim();
+    if(!name){ toast('សូមបញ្ចូលឈ្មោះអតិថិជន'); return; }
+    const data = { name, phone: $('#fPhone').value.trim(), address: $('#fAddr').value.trim(), idCard: $('#fId').value.trim(), gender: $('#fGender').value, age: $('#fAge').value.trim(), idIssueDate: $('#fIdIssueDate').value };
+    if(editing){
+      Object.assign(editing, data);
+    } else {
+      customers.push({ id: uid(), ...data });
+    }
+    await saveCustomers();
+    closeOverlay();
+    toast(editing?'បានកែប្រែអតិថិជន':'បានបន្ថែមអតិថិជនថ្មី');
+    renderCustomers();
+  });
+}
+
+/* ---------- Loans list ---------- */
+function renderLoans(){
+  const html = `
+    <div class="toolbar">
+      <input class="search" id="loanSearch" placeholder="ស្វែងរកតាមឈ្មោះអតិថិជន...">
+      <button class="btn btn-gold" id="addLoanBtn">+ បង្កើតកម្ចីថ្មី</button>
+    </div>
+    <div class="panel">
+      ${loans.length ? renderLoanTable(loans) : '<div class="empty">មិនទាន់មានកម្ចីទេ។ ចុច "បង្កើតកម្ចីថ្មី" ដើម្បីចាប់ផ្តើម។</div>'}
+    </div>
+  `;
+  $('#content').innerHTML = html;
+  $('#addLoanBtn').addEventListener('click', ()=> openLoanModal());
+  $('#loanSearch').addEventListener('input', e=>{
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = loans.filter(l => customerName(l.customerId).toLowerCase().includes(q));
+    $('.panel').innerHTML = filtered.length ? renderLoanTable(filtered) : '<div class="empty">រកមិនឃើញកម្ចីទេ</div>';
+    bindLoanRowEvents();
+  });
+  bindLoanRowEvents();
+}
+
+function renderLoanTable(list){
+  return `<table><thead><tr>
+    <th class="left">អតិថិជន</th><th>ប្រាក់ដើម</th><th>ការប្រាក់/ខែ</th><th>រយៈពេល</th><th>នៅជំពាក់</th><th>ការអនុម័ត</th><th>ស្ថានភាព</th><th></th>
+  </tr></thead><tbody>
+  ${list.slice().sort((a,b)=>b.createdAt-a.createdAt).map(l=>{
+    const t = loanTotals(l);
+    const appStatus = l.approvalStatus || 'approved';
+    let statusBadge;
+    if(t.closed) statusBadge = `<span class="badge closed">បានបិទបញ្ជី</span>`;
+    else if(t.overdueCount>0) statusBadge = `<span class="badge overdue">ហួសកំណត់ (${t.overdueCount})</span>`;
+    else if(t.dueSoonCount>0) statusBadge = `<span class="badge due-soon">ជិតដល់កំណត់</span>`;
+    else statusBadge = `<span class="badge upcoming">កំពុងដំណើរការ</span>`;
+    return `<tr data-open-loan-row="${l.id}" style="cursor:pointer">
+      <td class="left">${escapeHtml(customerName(l.customerId))}</td>
+      <td class="num">$${fmt(l.principal)}</td>
+      <td class="num">${l.rate}% (${interestTypeLabel(l.interestType)})</td>
+      <td class="num">${l.term} ខែ</td>
+      <td class="num">$${fmt(t.outstanding)}</td>
+      <td><span class="badge approval-${appStatus}">${appStatus==='pending'?'រង់ចាំ':'អនុម័តរួច'}</span></td>
+      <td>${statusBadge}</td>
+      <td><span class="btn btn-ghost btn-sm" data-open-loan="${l.id}">មើលលម្អិត</span></td>
+    </tr>`;
+  }).join('')}
+  </tbody></table>`;
+}
+
+function bindLoanRowEvents(){
+  $$('[data-open-loan]').forEach(el=> el.addEventListener('click', (e)=>{ e.stopPropagation(); navTo('loanDetail', {loanId: el.dataset.openLoan}); }));
+  $$('[data-open-loan-row]').forEach(el=> el.addEventListener('click', ()=> navTo('loanDetail', {loanId: el.dataset.openLoanRow})));
+}
+
+function openLoanModal(){
+  if(customers.length===0){ toast('សូមបន្ថែមអតិថិជនជាមុនសិន'); navTo('customers'); return; }
+  const box = $('#modalBox');
+  box.innerHTML = `
+    <div class="modal-head"><h3>បង្កើតកម្ចីថ្មី</h3><button class="modal-close" id="mClose">✕</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>អតិថិជន *</label>
+        <select id="fCust">
+          <option value="">-- ជ្រើសរើសអតិថិជន --</option>
+          ${customers.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>ចំនួនប្រាក់កម្ចី ($) *</label><input id="fPrincipal" type="number" min="0" step="0.01" placeholder="500"></div>
+        <div class="field"><label>អត្រាការប្រាក់ (%/ខែ) *</label><input id="fRate" type="number" min="0" step="0.01" placeholder="2.5"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>រយៈពេល (ខែ) *</label><input id="fTerm" type="number" min="1" step="1" placeholder="12"></div>
+        <div class="field"><label>ថ្ងៃចាប់ផ្តើម *</label><input id="fStart" type="date" value="${todayStr()}"></div>
+      </div>
+      <div class="field">
+        <label>របៀបគណនាការប្រាក់</label>
+        <select id="fType">
+          <option value="flat">ការប្រាក់ថេរ (គិតលើប្រាក់ដើមដើម)</option>
+          <option value="declining">ការប្រាក់តាមសល់ (ប្រាក់ដើមស្មើគ្នា ការប្រាក់ថយចុះ)</option>
+          <option value="emi">បង់ថេរ / EMI (ចំនួនត្រូវសងស្មើគ្នារាល់ខែ)</option>
+          <option value="interest_only">ការប្រាក់ត្រឹមតែ (ប្រាក់ដើមបង់ចុងគ្រា)</option>
+        </select>
+        <div class="hint" id="typeHint">ប្រាក់ដើមត្រូវសងស្មើគ្នារាល់ខែ ក្នុងទាំង "ថេរ" និង "តាមសល់"។ EMI វិញ ចំនួនសរុបត្រូវសងស្មើគ្នារាល់ខែ។ ចំណែក "ការប្រាក់ត្រឹមតែ" វិញ រាល់ខែបង់តែការប្រាក់ ហើយប្រាក់ដើមទាំងអស់ត្រូវបង់នៅខែចុងក្រោយ។</div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>ឈ្មោះអ្នកធានា (ស្រេចចិត្ត)</label><input id="fGuarantorName" placeholder="ឧ. ចាន់ ដារា"></div>
+        <div class="field"><label>លេខទូរស័ព្ទអ្នកធានា</label><input id="fGuarantorPhone" placeholder="ឧ. 012 345 678"></div>
+      </div>
+      <div style="margin-top:6px; padding-top:10px; border-top:1px solid var(--line, rgba(0,0,0,.08));">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <label style="margin:0;">ទ្រព្យបញ្ចាំ (ស្រេចចិត្ត — អាចបន្ថែមបានច្រើន)</label>
+          <span class="btn btn-ghost btn-sm" id="addCollItemBtn">+ បន្ថែមទ្រព្យបញ្ចាំ</span>
+        </div>
+        <div id="collItemsContainer"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="mCancel">បោះបង់</button>
+      <button class="btn btn-gold" id="mSave">បង្កើតកម្ចី</button>
+    </div>
+  `;
+  showOverlay();
+
+  const collateralTypeLabels = { land:'បណ្ណសម្គាល់សិទ្ធិកាន់កាប់អចលនទ្រព្យ (ដីធ្លី)', car:'ឡាន', moto:'ម៉ូតូ', phone:'ទូរស័ព្ទ' };
+  let collItemCounter = 0;
+  function collItemHtml(idx){
+    return `
+      <div class="coll-item" data-idx="${idx}" style="border:1px solid var(--line, rgba(0,0,0,.1)); border-radius:8px; padding:12px; margin-bottom:10px; position:relative;">
+        <span class="btn btn-danger btn-sm remove-coll-item" data-idx="${idx}" style="position:absolute; top:8px; left:8px;">✕</span>
+        <div class="coll-item-number" style="text-align:right; font-size:11.5px; color:var(--muted); margin-bottom:6px;">ទ្រព្យទី ${idx+1}</div>
+        <div class="field-row">
+          <div class="field">
+            <label>ប្រភេទទ្រព្យបញ្ចាំ</label>
+            <select class="collType" data-idx="${idx}">
+              <option value="">— ជ្រើសរើស —</option>
+              <option value="land">បណ្ណសម្គាល់សិទ្ធិកាន់កាប់អចលនទ្រព្យ (ដីធ្លី)</option>
+              <option value="car">ឡាន</option>
+              <option value="moto">ម៉ូតូ</option>
+              <option value="phone">ទូរស័ព្ទ</option>
+              <option value="other">ផ្សេងៗ</option>
+            </select>
+          </div>
+          <div class="field"><label>តម្លៃប៉ាន់ស្មាន ($)</label><input class="collValue" data-idx="${idx}" type="number" min="0" step="0.01" placeholder="0"></div>
+        </div>
+        <div class="field collOtherWrap" data-idx="${idx}" style="display:none;">
+          <label>សូមបញ្ជាក់ប្រភេទទ្រព្យបញ្ចាំ</label>
+          <input class="collOther" data-idx="${idx}" placeholder="ឧ. មាស, គ្រឿងអេឡិចត្រូនិច...">
+        </div>
+        <div class="collLandWrap" data-idx="${idx}" style="display:none;">
+          <div class="field-row">
+            <div class="field"><label>ថ្ងៃចេញប័ណ្ណ</label><input class="collLandIssueDate" data-idx="${idx}" type="date"></div>
+            <div class="field"><label>ក្រុម/ភូមិ</label><input class="collLandGroupVillage" data-idx="${idx}" placeholder="ឧ. ក្រុម ៣ ភូមិស្រែធំ"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>ប័ណ្ណ/លេខសម្គាល់</label><input class="collLandTitleNo" data-idx="${idx}" placeholder="ឧ. ០១២៣៤"></div>
+            <div class="field"><label>ស្រុក/ខណ្ឌ</label><input class="collLandDistrict" data-idx="${idx}" placeholder="ឧ. ស្រុកកណ្តាល"></div>
+          </div>
+          <div class="field"><label>ខេត្ត/ក្រុង</label><input class="collLandProvince" data-idx="${idx}" placeholder="ឧ. ខេត្តកណ្តាល"></div>
+        </div>
+        <div class="field"><label>ស្ថានភាព (ស្រេចចិត្ត)</label><input class="collCondition" data-idx="${idx}" placeholder="ឧ. ថ្មី ៩០%, ប្រើប្រាស់ធម្មតា"></div>
+      </div>
+    `;
+  }
+  function addCollItem(){
+    const idx = collItemCounter++;
+    $('#collItemsContainer').insertAdjacentHTML('beforeend', collItemHtml(idx));
+    wireCollItem(idx);
+    syncItemOrder();
+  }
+  function wireCollItem(idx){
+    const typeSel = document.querySelector(`.collType[data-idx="${idx}"]`);
+    typeSel.addEventListener('change', function(){
+      document.querySelector(`.collOtherWrap[data-idx="${idx}"]`).style.display = (this.value === 'other') ? 'block' : 'none';
+      document.querySelector(`.collLandWrap[data-idx="${idx}"]`).style.display = (this.value === 'land') ? 'block' : 'none';
+    });
+    const removeBtn = document.querySelector(`.remove-coll-item[data-idx="${idx}"]`);
+    removeBtn.addEventListener('click', function(){
+      document.querySelector(`.coll-item[data-idx="${idx}"]`).remove();
+      syncItemOrder();
+    });
+  }
+  function syncItemOrder(){
+    const items = $$('.coll-item');
+    items.forEach((el, i)=>{
+      const numEl = el.querySelector('.coll-item-number');
+      if(numEl) numEl.textContent = `ទ្រព្យទី ${i+1}`;
+    });
+    $$('.remove-coll-item').forEach(btn => { btn.style.display = items.length > 1 ? 'inline-block' : 'none'; });
+  }
+  $('#addCollItemBtn').addEventListener('click', addCollItem);
+  addCollItem(); // start with one item block
+
+  $('#mClose').addEventListener('click', closeOverlay);
+  $('#mCancel').addEventListener('click', closeOverlay);
+  $('#mSave').addEventListener('click', async ()=>{
+    const customerId = $('#fCust').value;
+    const principal = parseFloat($('#fPrincipal').value);
+    const rate = parseFloat($('#fRate').value);
+    const term = parseInt($('#fTerm').value);
+    const startDate = $('#fStart').value;
+    const interestType = $('#fType').value;
+    const guarantorName = $('#fGuarantorName').value.trim();
+    const guarantorPhone = $('#fGuarantorPhone').value.trim();
+
+    const landItems = $$('.coll-item').map(el=>{
+      const idx = el.dataset.idx;
+      const type = document.querySelector(`.collType[data-idx="${idx}"]`).value;
+      if(!type) return null;
+      const desc = type === 'other' ? document.querySelector(`.collOther[data-idx="${idx}"]`).value.trim() : (collateralTypeLabels[type] || '');
+      if(!desc) return null;
+      const value = parseFloat(document.querySelector(`.collValue[data-idx="${idx}"]`).value) || 0;
+      const condition = document.querySelector(`.collCondition[data-idx="${idx}"]`).value.trim();
+      const item = { type, desc, value, condition };
+      if(type === 'land'){
+        item.issueDate = document.querySelector(`.collLandIssueDate[data-idx="${idx}"]`).value;
+        item.groupVillage = document.querySelector(`.collLandGroupVillage[data-idx="${idx}"]`).value.trim();
+        item.titleNo = document.querySelector(`.collLandTitleNo[data-idx="${idx}"]`).value.trim();
+        item.district = document.querySelector(`.collLandDistrict[data-idx="${idx}"]`).value.trim();
+        item.province = document.querySelector(`.collLandProvince[data-idx="${idx}"]`).value.trim();
+      }
+      return item;
+    }).filter(Boolean);
+
+    // Keep legacy single-collateral fields in sync with the first item (for older parts of the UI that still read them)
+    const first = landItems[0] || {};
+    const collateralType = first.type || '';
+    const collateralDesc = first.desc || '';
+    const collateralValue = first.value || 0;
+    const collateralCondition = first.condition || '';
+    const landIssueDate = first.issueDate || '';
+    const landGroupVillage = first.groupVillage || '';
+    const landTitleNo = first.titleNo || '';
+    const landDistrict = first.district || '';
+    const landProvince = first.province || '';
+
+    if(!customerId){ toast('សូមជ្រើសរើសអតិថិជន'); return; }
+    if(!principal || principal<=0){ toast('សូមបញ្ចូលចំនួនប្រាក់កម្ចីឲ្យត្រឹមត្រូវ'); return; }
+    if(rate===undefined || isNaN(rate) || rate<0){ toast('សូមបញ្ចូលអត្រាការប្រាក់'); return; }
+    if(!term || term<=0){ toast('សូមបញ្ចូលរយៈពេលឲ្យត្រឹមត្រូវ'); return; }
+    if(!startDate){ toast('សូមជ្រើសរើសថ្ងៃចាប់ផ្តើម'); return; }
+
+    const loan = {
+      id: uid(), customerId, principal, rate, term, startDate, interestType, createdAt: Date.now(),
+      guarantorName, guarantorPhone, collateralType, collateralDesc, collateralValue, collateralCondition,
+      landIssueDate, landGroupVillage, landTitleNo, landDistrict, landProvince, landItems,
+      approvalStatus: 'pending', approvedBy: '', approvedAt: ''
+    };
+    loan.schedule = buildSchedule(loan);
+    loans.push(loan);
+    await saveLoans();
+    closeOverlay();
+    toast('បានបង្កើតកម្ចីថ្មី — កំពុងរង់ចាំការអនុម័ត');
+    navTo('loanDetail', {loanId: loan.id});
+  });
+}
+
+/* ---------- Loan detail ---------- */
+function renderLoanDetail(loanId){
+  const loan = loans.find(l=>l.id===loanId);
+  if(!loan){ navTo('loans'); return; }
+  const cust = customers.find(c=>c.id===loan.customerId) || {};
+  const t = loanTotals(loan);
+  const pct = t.totalDue>0 ? Math.min(100, (t.totalPaid/t.totalDue)*100) : 0;
+  const appStatus = loan.approvalStatus || 'approved'; // legacy loans default to approved
+  const isPending = appStatus === 'pending';
+  const maxDays = loanMaxDaysOverdue(loan);
+  const riskCls = loanRiskClass(maxDays);
+
+  const guarantorRows = (loan.guarantorName || loan.guarantorPhone) ? `
+    <div class="info-item"><div class="k">អ្នកធានា</div><div class="v">${escapeHtml(loan.guarantorName||'—')}</div></div>
+    <div class="info-item"><div class="k">ទូរស័ព្ទអ្នកធានា</div><div class="v num">${escapeHtml(loan.guarantorPhone||'—')}</div></div>
+  ` : '';
+  const collateralRows = (loan.collateralDesc || loan.collateralValue) ? `
+    <div class="info-item"><div class="k">វត្ថុបញ្ចាំ</div><div class="v">${escapeHtml(loan.collateralDesc||'—')}</div></div>
+    <div class="info-item"><div class="k">តម្លៃប៉ាន់ស្មាន</div><div class="v num">$${fmt(loan.collateralValue||0)}</div></div>
+  ` : '';
+
+  const html = `
+    <span class="back-link" id="backLink">← ត្រឡប់ទៅកម្ចីទាំងអស់</span>
+
+    <div class="print-only">
+      <div class="p-title">តារាងបង់ប្រាក់កម្ចី — ${escapeHtml(cust.name||'')}</div>
+      <div class="p-sub">បោះពុម្ពនៅថ្ងៃទី ${kDate(todayStr())}</div>
+    </div>
+
+    ${isPending ? `
+      <div class="reminder-banner no-print" style="display:block; margin:0 0 16px; position:static;">
+        <div class="reminder-banner-head" style="margin-bottom:0;">
+          <b>⏳ កម្ចីនេះកំពុងរង់ចាំការអនុម័ត — មិនទាន់អាចកត់ត្រាទូទាត់បានទេ</b>
+          ${hasPermission('approveLoan') ? `<span class="btn btn-gold btn-sm" id="approveLoanBtn">✓ អនុម័តកម្ចី</span>` : ''}
+        </div>
+      </div>
+    ` : ''}
+
+    <div class="loan-head">
+      <div>
+        <div style="font-size:19px; font-weight:700; display:flex; align-items:center; gap:8px;">
+          ${escapeHtml(cust.name||'')}
+          <span class="badge approval-${appStatus}">${appStatus==='pending' ? 'រង់ចាំអនុម័ត' : 'អនុម័តរួច'}</span>
+          ${maxDays>0 ? `<span class="badge ${riskCls}">${riskLabel[riskCls]}</span>` : ''}
+        </div>
+        <div style="color:var(--muted); font-size:13px; margin-top:2px;">${escapeHtml(cust.phone||'គ្មានលេខទូរស័ព្ទ')} ${cust.address?'· '+escapeHtml(cust.address):''}</div>
+      </div>
+      <div style="text-align:left;">
+        <button class="btn btn-navy no-print" id="printLoanBtn">🖨 បោះពុម្ព / រក្សាទុកជា PDF</button>
+        <button class="btn btn-gold no-print" id="contractBtn" style="margin-left:8px;">📄 បង្កើតកិច្ចសន្យា</button>
+        <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px;" class="no-print">បានទូទាត់ ${fmt(pct)}%</div>
+      </div>
+    </div>
+
+    <div class="loan-info-grid">
+      <div class="info-item"><div class="k">ប្រាក់ដើម</div><div class="v num">$${fmt(loan.principal)}</div></div>
+      <div class="info-item"><div class="k">អត្រាការប្រាក់</div><div class="v num">${loan.rate}% / ខែ</div></div>
+      <div class="info-item"><div class="k">របៀបគណនា</div><div class="v">${interestTypeLabel(loan.interestType)}</div></div>
+      <div class="info-item"><div class="k">រយៈពេល</div><div class="v num">${loan.term} ខែ</div></div>
+      <div class="info-item"><div class="k">ថ្ងៃចាប់ផ្តើម</div><div class="v num">${kDate(loan.startDate)}</div></div>
+      <div class="info-item"><div class="k">សរុបត្រូវសង</div><div class="v num">$${fmt(t.totalDue)}</div></div>
+      <div class="info-item"><div class="k">បានបង់សរុប</div><div class="v num" style="color:var(--green)">$${fmt(t.totalPaid)}</div></div>
+      <div class="info-item"><div class="k">នៅជំពាក់</div><div class="v num" style="color:${t.outstanding>0?'var(--red)':'var(--green)'}">$${fmt(t.outstanding)}</div></div>
+      ${guarantorRows}
+      ${collateralRows}
+    </div>
+
+    <div class="section-title"><span class="dot"></span> តារាងបង់ប្រាក់</div>
+    <div class="panel">
+      <table><thead><tr>
+        <th>ល.រ</th><th>ថ្ងៃត្រូវសង</th><th>ប្រាក់ដើម</th><th>ការប្រាក់</th><th>សរុបត្រូវសង</th><th>បានបង់</th><th>នៅជំពាក់</th><th>ស្ថានភាព</th><th></th>
+      </tr></thead><tbody>
+      ${loan.schedule.map(inst=>{
+        const st = installmentStatus(inst);
+        const remain = inst.totalDue - inst.paid;
+        return `<tr>
+          <td class="num">${inst.idx}</td>
+          <td class="num">${kDate(inst.dueDate)}</td>
+          <td class="num">$${fmt(inst.principalDue)}</td>
+          <td class="num">$${fmt(inst.interestDue)}</td>
+          <td class="num">$${fmt(inst.totalDue)}</td>
+          <td class="num">$${fmt(inst.paid)}</td>
+          <td class="num">$${fmt(remain)}</td>
+          <td><span class="badge ${st}">${statusLabel[st]}</span></td>
+          <td>${(remain>0.005 && !isPending) ? `<span class="btn btn-navy btn-sm" data-pay-inst="${inst.id}">កត់ត្រាទូទាត់</span>` : ''}</td>
+        </tr>`;
+      }).join('')}
+      </tbody></table>
+    </div>
+
+    ${hasPermission('deleteLoan') ? `
+    <div style="margin-top:18px; display:flex; gap:8px;" class="no-print">
+      <button class="btn btn-danger" id="deleteLoanBtn">លុបកម្ចីនេះ</button>
+    </div>
+    ` : ''}
+  `;
+  $('#content').innerHTML = html;
+  $('#backLink').addEventListener('click', ()=> navTo('loans'));
+  $('#printLoanBtn').addEventListener('click', ()=> window.print());
+  $('#contractBtn').addEventListener('click', ()=> navTo('contract', {loanId: loan.id}));
+  $$('[data-pay-inst]').forEach(el => el.addEventListener('click', ()=> openPaymentModal(loan.id, el.dataset.payInst)));
+  const approveBtn = $('#approveLoanBtn');
+  if(approveBtn){
+    approveBtn.addEventListener('click', async ()=>{
+      loan.approvalStatus = 'approved';
+      loan.approvedBy = currentUser ? currentUser.username : '';
+      loan.approvedAt = todayStr();
+      await saveLoans();
+      toast('បានអនុម័តកម្ចី');
+      renderLoanDetail(loan.id);
+    });
+  }
+  const deleteBtn = $('#deleteLoanBtn');
+  if(deleteBtn){
+    deleteBtn.addEventListener('click', async ()=>{
+      if(!confirm('តើអ្នកប្រាកដថាចង់លុបកម្ចីនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។')) return;
+      loans = loans.filter(l=>l.id!==loan.id);
+      await saveLoans();
+      toast('បានលុបកម្ចី');
+      navTo('loans');
+    });
+  }
+}
+
+function openPaymentModal(loanId, instId){
+  const loan = loans.find(l=>l.id===loanId);
+  const inst = loan.schedule.find(i=>i.id===instId);
+  const remain = inst.totalDue - inst.paid;
+  const box = $('#modalBox');
+  box.innerHTML = `
+    <div class="modal-head"><h3>កត់ត្រាការទូទាត់ — តំណាក់កាលទី ${inst.idx}</h3><button class="modal-close" id="mClose">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>ចំនួនត្រូវសងនៅសល់</label><input value="$${fmt(remain)}" disabled></div>
+      <div class="field"><label>ចំនួនទឹកប្រាក់ទូទាត់ ($) *</label><input id="fAmt" type="number" min="0" step="0.01" value="${fmt(remain)}"></div>
+      <div class="field"><label>ថ្ងៃទូទាត់ *</label><input id="fPayDate" type="date" value="${todayStr()}"></div>
+      <div class="hint">អាចបញ្ចូលការទូទាត់ដោយផ្នែក (Partial Payment) បាន។</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="mCancel">បោះបង់</button>
+      <button class="btn btn-gold" id="mSave">រក្សាទុកការទូទាត់</button>
+    </div>
+  `;
+  showOverlay();
+  $('#mClose').addEventListener('click', closeOverlay);
+  $('#mCancel').addEventListener('click', closeOverlay);
+  $('#mSave').addEventListener('click', async ()=>{
+    const amt = parseFloat($('#fAmt').value);
+    const payDate = $('#fPayDate').value;
+    if(!amt || amt<=0){ toast('សូមបញ្ចូលចំនួនទឹកប្រាក់ឲ្យត្រឹមត្រូវ'); return; }
+    if(!payDate){ toast('សូមជ្រើសរើសថ្ងៃទូទាត់'); return; }
+    inst.payments.push({ amount: amt, date: payDate });
+    inst.paid = Math.min(inst.totalDue, inst.paid + amt);
+    await saveLoans();
+    closeOverlay();
+    toast('បានកត់ត្រាការទូទាត់');
+    navTo('loanDetail', {loanId});
+  });
+}
+
+/* ---------- Modal helpers ---------- */
+function showOverlay(){ $('#overlay').classList.add('show'); }
+function closeOverlay(){ $('#overlay').classList.remove('show'); $('#modalBox').innerHTML=''; }
+$('#overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeOverlay(); });
+
+/* ---------- Init ---------- */
+$('#btnLogin').addEventListener('click', tryLogin);
+$('#loginUser').addEventListener('keydown', e=>{ if(e.key==='Enter') tryLogin(); });
+$('#loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') tryLogin(); });
+$('#btnLogout').addEventListener('click', doLogout);
+
+$('#refreshBtn').addEventListener('click', ()=> refreshFromServer(false));
+setInterval(()=>{
+  const overlayOpen = $('#overlay').classList.contains('show');
+  const loggedIn = !!currentUser;
+  if(!overlayOpen && loggedIn) refreshFromServer(true);
+}, 20000);
+</script>
+</body>
+</html>
